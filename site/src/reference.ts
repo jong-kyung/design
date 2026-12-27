@@ -128,6 +128,24 @@ const interaction = (type: string): Array<Row> => [
   disabled,
 ];
 export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
+  ActivityList: [
+    ['label', 'string · required', 'Accessible name for the list.'],
+    [
+      'items',
+      'readonly ActivityItem[] · required',
+      'Give each item a stable id and a title. Items appear in the order you pass them.',
+    ],
+    [
+      'item.detail, item.meta',
+      'ReactNode',
+      'Place an explanation below the title and a count or time beside it.',
+    ],
+    [
+      'item.loading',
+      'boolean',
+      'Mark the item busy and shimmer its title while work is in progress.',
+    ],
+  ],
   AdaptiveSelect: [
     ['label', 'string · required', 'Name the choice for the group and menu.'],
     [
@@ -264,8 +282,12 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['lowerIsBetter', 'boolean', 'Highlight decreases as improvements by default.'],
   ],
-  Checkbox: [...toggle, ['required', 'boolean', 'Use native form validation.']],
 
+  ChangeCount: [
+    ['additions', 'number · required', 'Number added. Pass an unsigned count.'],
+    ['deletions', 'number · required', 'Number removed. The component supplies the minus sign.'],
+  ],
+  Checkbox: [...toggle, ['required', 'boolean', 'Use native form validation.']],
   CodeBlock: [
     ['code', 'string', 'Raw source for one file.'],
     ['name', 'string', 'Optional filename above the code.'],
@@ -670,6 +692,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['searchable', 'boolean', 'Filter the shortcut list by command or keys.'],
   ],
+
   LineChart: trend,
   LinkedExploration: [
     ['labels', 'readonly string[]', 'Share at least two sample labels across all charts.'],
@@ -687,7 +710,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Highlight related entries and pin a sample from another control.',
     ],
   ],
-
   Markdown: [
     ['children', 'string', 'Markdown source with tables, task lists, footnotes and fenced code.'],
     [
@@ -805,6 +827,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     action,
     ['actionLabel', 'string', 'Required with action, for example Refresh.'],
   ],
+
   NumberInput: [
     [
       'value, defaultValue',
@@ -824,7 +847,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ...input,
   ],
   Page: [['width', 'wide | standard | reading', 'Caps content at 1120, 896 or 672 px.']],
-
   PageHeader: [
     ['title', 'string', 'Page or section name.'],
     ['as', 'h1 | h2 | h3', 'Heading level in the page hierarchy.'],
@@ -1115,6 +1137,25 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'shape',
       "'default' | 'softer' | 'tighter' | 'rounded' | 'rectangular'",
       'The track and thumb inherit the surrounding shape unless you set a preset here.',
+    ],
+  ],
+  TableOfContents: [
+    [
+      'items',
+      'readonly { id: string; label: string; level?: number }[]',
+      'Headings in reading order. The thread appears when there are at least two.',
+    ],
+    ['value', 'string', 'ID of the current heading. Update it as the reader scrolls.'],
+    [
+      'onChange',
+      '(id: string) => void',
+      'Jump to the requested heading without closing the thread.',
+    ],
+    ['label', 'string', 'Accessible name of the navigation.'],
+    [
+      'className',
+      'string',
+      'Position the thread within a relative container beside the scrolling text.',
     ],
   ],
   TabList: [

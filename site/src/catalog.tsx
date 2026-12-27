@@ -1,6 +1,8 @@
 import type { FeedbackTone } from '@nkzw/design';
 import {
+  ActivityList,
   Avatar,
+  ChangeCount,
   Badge,
   Box,
   Button,
@@ -624,6 +626,7 @@ const examples = [
     items: [
       additions.Tabs,
       additions.TabList,
+      additions.TableOfContents,
       additions.Breadcrumbs,
       additions.Path,
       additions.Disclosure,
@@ -1257,6 +1260,72 @@ const examples = [
         ],
       ),
       additions.Progress,
+      example(
+        'ActivityList',
+        { detail: 'Running the browser tests.', loading: true, title: 'Checking the build' },
+        ({ detail, loading, title }) => (
+          <ActivityList
+            items={[
+              { id: 'package', meta: '12 s', title: 'Built the package' },
+              { detail, id: 'check', loading, title },
+            ]}
+            label="Build"
+          />
+        ),
+        [
+          ['In progress', {}],
+          [
+            'With counts',
+            () => (
+              <ActivityList
+                items={[
+                  {
+                    id: 'search',
+                    meta: <ChangeCount additions={32} deletions={8} />,
+                    title: 'Search',
+                  },
+                  {
+                    id: 'tests',
+                    meta: <ChangeCount additions={9} deletions={0} />,
+                    title: 'Tests',
+                  },
+                ]}
+                label="Changes"
+              />
+            ),
+          ],
+          [
+            'With details',
+            () => (
+              <ActivityList
+                items={[
+                  {
+                    detail: 'Kept the original file names.',
+                    id: 'import',
+                    title: 'Imported 16 photos',
+                  },
+                  {
+                    detail: 'Both are already in the album.',
+                    id: 'skip',
+                    title: 'Skipped two duplicates',
+                  },
+                ]}
+                label="Import"
+              />
+            ),
+          ],
+        ],
+      ),
+      example(
+        'ChangeCount',
+        { additions: scrub(32, { max: 999, min: 0 }), deletions: scrub(8, { max: 999, min: 0 }) },
+        (props) => <ChangeCount {...props} />,
+        [
+          ['New file', { additions: 48, deletions: 0 }],
+          ['Edited', {}],
+          ['Removed', { additions: 0, deletions: 128 }],
+        ],
+      ),
       additions.EmptyState,
       example(
         'Badge',

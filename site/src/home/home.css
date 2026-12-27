@@ -337,16 +337,16 @@ body {
   white-space: pre;
   color: var(--nkzw-muted);
 }
-.setupCommand b {
+.terminalCommand b {
   color: light-dark(#284181, #7b8cfd);
 }
-.setupCommand .packageName {
+.terminalCommand .packageName {
   color: light-dark(#bb28c7, #f06efb);
 }
-.setupCommand .flag {
+.terminalCommand .flag {
   color: light-dark(#352de3, #6a93cf);
 }
-.setupCommand .value {
+.terminalCommand .value {
   color: light-dark(#008634, #52ce81);
 }
 .copyActions {
@@ -498,71 +498,5 @@ body {
     font-size: 12px;
     gap: 4px;
     flex-direction: column;
-  }
-}
-.agentSkills {
-  display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.65fr);
-  gap: 32px;
-  align-items: center;
-  margin-bottom: 48px;
-}
-.agentSkills p {
-  margin-block: 4px 12px;
-  color: var(--nkzw-muted);
-  font-size: 15px;
-}
-.skillInstall,
-.skillRequests a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.skillInstall {
-  background: var(--nkzw-subtle);
-  padding: 4px 4px 4px 12px;
-  border-radius: var(--nkzw-radius);
-  width: fit-content;
-}
-.skillInstall code,
-.skillRequests code {
-  font: 14px var(--nkzw-mono);
-  letter-spacing: -0.035em;
-}
-.skillRequests {
-  display: grid;
-  gap: 8px;
-}
-.skillRequests a {
-  width: 100%;
-  padding: 10px 16px;
-  gap: 12px;
-  font-size: 15px;
-  border-radius: var(--nkzw-radius);
-  background: var(--nkzw-surface);
-  box-shadow:
-    0 0 0 1px var(--nkzw-border),
-    0 2px 4px #10103405;
-}
-.skillRequests code {
-  color: var(--nkzw-accent);
-  min-width: 7ch;
-}
-.skillRequests a svg {
-  flex: none;
-  margin-left: auto;
-}
-.skillRequests a:hover {
-  background: var(--nkzw-selected);
-}
-@container (width < 960px) {
-  .agentSkills {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-  .skillRequests a {
-    padding: 10px 12px;
-    font-size: 14px;
-    line-height: 1.4;
   }
 }

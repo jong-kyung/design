@@ -84,6 +84,7 @@ type Example = ComponentName | 'Stack' | 'VStack';
 
 // Keep the trigger anchored when a preview can grow during interaction.
 const placement = {
+  ActivityList: 'top',
   AdaptiveSelect: 'center',
   AnimatedNumber: 'center',
   Avatar: 'center',
@@ -96,6 +97,7 @@ const placement = {
   CardGrid: 'top',
   CardStack: 'center',
   ChangeChart: 'top',
+  ChangeCount: 'center',
   Checkbox: 'center',
   CodeBlock: 'top',
   CodeEditor: 'top',
@@ -166,6 +168,7 @@ const placement = {
   Stack: 'top',
   StackedArea: 'top',
   Switch: 'center',
+  TableOfContents: 'top',
   TabList: 'center',
   Tabs: 'top',
   TagInput: 'top',
@@ -183,6 +186,8 @@ const placement = {
 // Give exposed text one reading surface in both the gallery and live preview.
 // Components with a surface of their own render directly on the canvas.
 const textPreviews = new Set<Example>([
+  'ActivityList',
+  'ChangeCount',
   'AnimatedNumber',
   'Badge',
   'Breadcrumbs',
@@ -214,6 +219,7 @@ const textPreviews = new Set<Example>([
   'Slider',
   'Stack',
   'Switch',
+  'TableOfContents',
   'TabList',
   'Tabs',
   'TextShimmer',

@@ -1,4 +1,52 @@
+@import './contents.css';
+
 @layer nkzw {
+  .nkzw-change-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--nkzw-space-8);
+    font: 500 1em/1.4 var(--nkzw-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    direction: ltr;
+    unicode-bidi: isolate;
+    color: var(--nkzw-success);
+  }
+  .nkzw-change-count > :last-child {
+    color: var(--nkzw-danger);
+  }
+  .nkzw-activity-list {
+    display: grid;
+    gap: var(--nkzw-space-12);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: var(--nkzw-muted);
+    font-size: var(--nkzw-size);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .nkzw-activity-list > li {
+    min-width: 0;
+    display: grid;
+    gap: var(--nkzw-space-4);
+  }
+  .nkzw-activity-list > li > :first-child {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--nkzw-space-4) var(--nkzw-space-12);
+  }
+  .nkzw-activity-list > li > div > strong {
+    font-weight: 560;
+    color: var(--nkzw-text);
+    min-width: 0;
+  }
+  .nkzw-activity-list > li > div:first-child > span {
+    margin-inline-start: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
   .nkzw-notice,
   .nkzw-radio,
   .nkzw-empty,

@@ -1,5 +1,6 @@
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
 import { CheckIcon } from '@phosphor-icons/react/Check';
+import type { ReactNode } from 'react';
 import message from './assets/Action-Message.mp3';
 import captain from './assets/captain.webp';
 import victory from './assets/Event-objective-achieved.mp3';
@@ -70,11 +71,13 @@ const ease = (x: number) => 1 - (1 - x) ** 3;
 
 function Dialogue({
   advance,
+  annotation,
   elapsed,
   line,
   variant,
 }: {
   advance?: () => void;
+  annotation?: ReactNode;
   elapsed: number;
   line: number;
   variant: string;
@@ -99,21 +102,22 @@ function Dialogue({
           />
         </>
       )}
-      <Panel
+      <div
         className="portSpeech"
         data-mode={!x && variant === 'balloon' ? 'radio' : variant}
         data-speaker={line}
-        onClick={advance}
-        type={advance ? 'button' : undefined}
       >
-        {variant !== 'rail' && <img alt="" src={portrait} />}
-        <span>
-          {!x && variant !== 'rail' && <small>Transmission</small>}
-          <b>{name}</b>
-          {words}
-          <CaretDownIcon aria-hidden weight="fill" />
-        </span>
-      </Panel>
+        <Panel className="portMessage" onClick={advance} type={advance ? 'button' : undefined}>
+          {variant !== 'rail' && <img alt="" src={portrait} />}
+          <span>
+            {!x && variant !== 'rail' && <small>Transmission</small>}
+            <b>{name}</b>
+            {words}
+            <CaretDownIcon aria-hidden weight="fill" />
+          </span>
+        </Panel>
+        {annotation}
+      </div>
     </>
   );
 }
@@ -187,10 +191,11 @@ function Inferno({ opacity, t, variant }: { opacity: number; t: number; variant:
 
 export function Scene({
   advance,
+  annotation,
   choices,
   decision,
   time,
-}: Take & { advance?: () => void; time: number }) {
+}: Take & { advance?: () => void; annotation?: ReactNode; time: number }) {
   const { elapsed, id, line, progress: t } = locate({ choices, decision }, time);
   const variant = choices[id];
   const enter = ease(ramp(t, 0, 0.22));
@@ -200,7 +205,13 @@ export function Scene({
     <div className="portScene" data-take={variant}>
       <img alt="Two scouts on the north road at Busy Port" className="portArt" src={port} />
       {id === 'dialogue' ? (
-        <Dialogue advance={advance} elapsed={elapsed} line={line} variant={variant} />
+        <Dialogue
+          advance={advance}
+          annotation={annotation}
+          elapsed={elapsed}
+          line={line}
+          variant={variant}
+        />
       ) : (
         <>
           <div

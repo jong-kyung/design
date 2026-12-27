@@ -50,6 +50,7 @@ import { Demo as SliderDemo } from './demos/Slider.js';
 import { Demo as SortableTableDemo } from './demos/SortableTable.js';
 import { Demo as SplitButtonDemo } from './demos/SplitButton.js';
 import { Demo as StackedAreaDemo } from './demos/StackedArea.js';
+import { Demo as TableOfContentsDemo } from './demos/TableOfContents.js';
 import { Demo as TabListDemo } from './demos/TabList.js';
 import { Demo as TabsDemo } from './demos/Tabs.js';
 import { Demo as ToolbarDemo } from './demos/Toolbar.js';
@@ -775,6 +776,16 @@ export const additions = {
       ['Two layers', {}],
       ['Three layers', { detail: true }],
     ],
+  ),
+  TableOfContents: example(
+    'TableOfContents',
+    { longNote: false },
+    (props) => <TableOfContentsDemo {...props} />,
+    [
+      ['Short note', {}],
+      ['Long note', { longNote: true }],
+    ],
+    { minWidth: 245 },
   ),
   TabList: example(
     'TabList',

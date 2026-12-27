@@ -1,4 +1,4 @@
-import { Button, DataTable, Shimmer, Slider } from '@nkzw/design';
+import { Button, DataTable, Slider } from '@nkzw/design';
 import { RankedBars } from '@nkzw/design/charts';
 import { LinkedExploration } from '@nkzw/design/linked-exploration';
 import { Scrubber } from '@nkzw/design/scrubber';
@@ -6,14 +6,11 @@ import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/ArrowCounterClo
 import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
 import { useState } from 'react';
+import { Dashboard } from './Dashboard.js';
+import { runs } from './measurements.js';
 import { usePlayback } from './usePlayback.js';
 import './report.css';
 
-// Medians from the native streaming prototype in fate 3.3.1, measured from the fallback.
-const runs = [
-  { delay: 900, first: 302, json: 906, last: 904 },
-  { delay: 90, first: 302, json: 302, last: 302 },
-];
 const ms = (value: number) => value + ' ms';
 
 function timings(delay: number) {
@@ -27,56 +24,6 @@ function simulate(delay: number) {
   // Illustrative model only. Hold the first render fixed and ignore transport overhead.
   const finish = Math.max(delay, runs[0].first);
   return { first: runs[0].first, json: finish, last: finish, measured: false };
-}
-
-function Dashboard({
-  first,
-  last,
-  time,
-  title,
-}: {
-  first: number;
-  last: number;
-  time: number;
-  title: string;
-}) {
-  const ready = time >= first;
-  const complete = time >= last;
-  return (
-    <section aria-label={title} className="musicPanel">
-      <header>
-        <strong>{title}</strong>
-        <span>{ms(first)}</span>
-      </header>
-      <div className="musicGrid">
-        <Shimmer className="album" loading={!ready}>
-          <div className="sleeve" />
-          <div>
-            <strong>High tide</strong>
-            <span>Harbor lights</span>
-          </div>
-        </Shimmer>
-        <Shimmer loading={!ready}>
-          <span>Listeners</span>
-          <strong>14,285</strong>
-        </Shimmer>
-        <Shimmer loading={!ready}>
-          <span>Saves</span>
-          <strong>1,328</strong>
-        </Shimmer>
-        <Shimmer className="history" loading={!complete}>
-          <span>Daily plays</span>
-          <div aria-hidden>
-            {[
-              25, 31, 18, 39, 46, 34, 43, 68, 51, 46, 60, 73, 62, 86, 97, 74, 66, 78, 92, 83, 100,
-            ].map((height, index) => (
-              <i key={index} style={{ height: height + '%' }} />
-            ))}
-          </div>
-        </Shimmer>
-      </div>
-    </section>
-  );
 }
 
 const delays = Array.from({ length: 40 }, (_, i) => (i + 1) * 50);
@@ -132,7 +79,7 @@ export default function Report() {
     <article className="streamReport">
       <header>
         <h2>
-          Three panels appeared <em>604 ms earlier</em> with streaming
+          With streaming, three panels appear <em>604 ms earlier</em>
         </h2>
         <p>
           Stream independent reads in fate when a slow panel holds up the page. Keep one JSON

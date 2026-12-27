@@ -9,7 +9,7 @@ import { type ReactNode, useState } from 'react';
 import { useAppearance } from '../../examples/useAppearance.js';
 import { usePreferences } from '../Preferences.js';
 import { SiteLink } from '../SiteLink.js';
-import { skills } from './skills.js';
+import { skills, skillPrompt, useAgent } from './skills.js';
 import playback from './usePlayback.ts?raw';
 import './examples.css';
 
@@ -25,7 +25,9 @@ export function ExamplePage({
   files: [File, ...Array<File>];
   title: string;
 }) {
-  const { description, name, prompt } = skills[example];
+  const { agent } = useAgent();
+  const { name, prompt } = skillPrompt(agent.prefix, example);
+  const { description } = skills[example];
   const { preferences } = usePreferences();
   const { appearance } = useAppearance('apollo-library-appearance');
   const [source, setSource] = useState(false);
@@ -37,7 +39,11 @@ export function ExamplePage({
       const entry = window.navigation?.currentEntry;
       const previous = entry && window.navigation.entries()[entry.index - 1];
       const from = previous?.url && new URL(previous.url);
-      if (from && from.pathname === '/' && from.hash === hash) {
+      if (
+        from &&
+        from.pathname === '/' &&
+        (from.hash === hash || from.hash === '#agent-skills' || !from.hash)
+      ) {
         event.preventDefault();
         history.back();
       }

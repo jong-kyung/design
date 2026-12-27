@@ -1,3 +1,4 @@
+import { useNavigation } from '@void/react';
 import scene from '../src/examples/BusyPort.tsx?raw';
 import { ExamplePage } from '../src/examples/ExamplePage.js';
 import Mockup from '../src/examples/Mockup.js';
@@ -6,6 +7,7 @@ import style from '../src/examples/port.css?raw';
 import art from '../src/examples/scene.css?raw';
 
 export default function Page() {
+  const { location } = useNavigation();
   return (
     <ExamplePage
       example="mockup"
@@ -17,7 +19,10 @@ export default function Page() {
       ]}
       title="Athena Crisis Zero"
     >
-      <Mockup embedded={false} />
+      <Mockup
+        embedded={false}
+        initialHash={location?.pathname === '/mockup' ? location.hash : undefined}
+      />
     </ExamplePage>
   );
 }

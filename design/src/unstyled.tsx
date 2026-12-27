@@ -8,4 +8,5 @@ export { useAction, type Action } from './useAction.js';
 export { Avatar, type AvatarProps } from './Avatar.js';
 export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl.js';
 export { matches as matchesQuery } from './matches.js';
+export { TableOfContents, type TableOfContentsProps } from './TableOfContents.js';
 export { useCopiedState } from './useCopiedState.js';

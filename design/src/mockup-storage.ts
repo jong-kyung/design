@@ -26,7 +26,7 @@ class ReviewStore {
   constructor(
     private review: MockupReview,
     private endpoint?: string,
-    private local = false,
+    readonly local = false,
   ) {
     this.key = 'nkzw.mockups.' + review.id + '.v1' + (endpoint ? ':' + endpoint : '');
     this.snapshot = { loading: !!endpoint, records: {} };

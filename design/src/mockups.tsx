@@ -61,6 +61,8 @@ export type MockupWorkspaceProps = {
   /** Leave the host page’s URL and global keyboard shortcuts alone. */
   embedded?: boolean;
   endpoint?: string;
+  /** Destination fragment for routers that mount the review before updating the URL. */
+  initialHash?: string;
   render: (props: {
     choices: Readonly<Record<string, string>>;
     decision: string;
@@ -74,8 +76,8 @@ export type MockupWorkspaceProps = {
   thumbnailMode?: 'fit' | 'natural';
 };
 
-function readView(review: MockupReview, embedded: boolean): View {
-  const [base, screen, variant, mode] = location.hash.slice(1).split('/');
+function readView(review: MockupReview, embedded: boolean, hash = location.hash): View {
+  const [base, screen, variant, mode] = hash.slice(1).split('/');
   if (!embedded && base === 'mockups' && screen && variant) {
     return {
       mode:
@@ -239,6 +241,7 @@ function Workspace({
   appearance,
   embedded = false,
   endpoint,
+  initialHash,
   render,
   renderChoices,
   review,
@@ -259,7 +262,7 @@ function Workspace({
   ];
   const { loading, problem, records, store, warning } = useReviewStore(review, endpoint, embedded);
   const { choices, exportData, rows, summary } = summarize(review, records, m);
-  const [view, setView] = useState(() => readView(review, embedded));
+  const [view, setView] = useState(() => readView(review, embedded, initialHash));
   const [panel, dialog] = useState<'' | 'shortcuts' | 'decisions' | 'notes' | 'discard'>('');
   const [compact, narrow] = useState(false);
   const [pendingOnly, filter] = useState(false);
@@ -475,6 +478,14 @@ function Workspace({
       />
     </div>
   );
+  // Only the local review server gives the agent access to the saved choices.
+  const handoff =
+    store.local && picked.length > 0 && !problem && !loading ? (
+      <div className="nkzw-review-handoff" role="status">
+        <strong>{m.replyInChat}</strong>
+        <span>{m.applyPicks}</span>
+      </div>
+    ) : null;
   const decisions = (
     <Popover
       align="end"
@@ -714,6 +725,7 @@ function Workspace({
             {m.reviewChoices}
           </Button>
           {appearance?.flow === 'sidebar' && flow}
+          {handoff}
           <div className="mock-grow" />
           {!together && !gallery && !overview && (
             <Button icon={<NotePencilIcon />} onClick={() => dialog('notes')} variant="quiet">
@@ -861,9 +873,12 @@ function Workspace({
           {gallery ? (
             <div className="mock-scroll">
               {picked.length ? (
-                <div className="mock-tiles nkzw-mock-choices">
-                  {picked.map((row) => tile(row, row.selected!))}
-                </div>
+                <>
+                  <div className="mock-tiles nkzw-mock-choices">
+                    {picked.map((row) => tile(row, row.selected!))}
+                  </div>
+                  {handoff}
+                </>
               ) : (
                 <div className="nkzw-panel nkzw-row nkzw-between">
                   {m.chooseInOverview}
@@ -907,6 +922,7 @@ function Workspace({
                   </section>
                 ))}
               </div>
+              {handoff}
             </div>
           ) : (
             <>
@@ -960,10 +976,13 @@ function Workspace({
                   </div>
                 ) : (
                   <>
-                    <div className="mock-caption">
-                      <strong>{decision.task}</strong>
-                      {decision.options.length === 1 && <span>{option.name}</span>}
-                      {option.description && <span>{option.description}</span>}
+                    <div className="nkzw-review-caption">
+                      <div className="mock-caption">
+                        <strong>{decision.task}</strong>
+                        {decision.options.length === 1 && <span>{option.name}</span>}
+                        {option.description && <span>{option.description}</span>}
+                      </div>
+                      {current.selected === option && handoff}
                     </div>
                     <div className="mock-tools">
                       <Button

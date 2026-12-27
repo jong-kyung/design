@@ -234,12 +234,19 @@ function Player({
   );
 }
 
-export default function Mockup({ embedded = true }: { embedded?: boolean }) {
+export default function Mockup({
+  embedded = true,
+  initialHash,
+}: {
+  embedded?: boolean;
+  initialHash?: string;
+}) {
   const [sound, setSound] = useState(false);
   return (
     <div className="portReview">
       <MockupWorkspace
         embedded={embedded}
+        initialHash={initialHash}
         render={({ decision, thumbnail, variant }) => {
           const choices = { [decision]: variant };
           return thumbnail ? (

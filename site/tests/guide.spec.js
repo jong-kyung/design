@@ -414,6 +414,20 @@ for (const route of slugs) {
         case 'text-shimmer': {
           const text = demo.locator('.nkzw-text-shimmer');
           await expect(text).toHaveText('Thinking');
+          const lines = await text.evaluate((el) => {
+            const container = document.createElement('div');
+            container.style.width = 'fit-content';
+            const copy = el.cloneNode(false);
+            copy.textContent = 'Run tests';
+            container.append(copy);
+            el.after(container);
+            const range = document.createRange();
+            range.selectNodeContents(copy);
+            const count = range.getClientRects().length;
+            container.remove();
+            return count;
+          });
+          assert.equal(lines, 1);
           const position = () =>
             text.evaluate((el) => {
               const { height, width, x, y } = el.getBoundingClientRect();

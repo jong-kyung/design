@@ -13,11 +13,12 @@ import { TerminalWindowIcon } from '@phosphor-icons/react/TerminalWindow';
 import { useNavigation } from '@void/react';
 import { Activity, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react';
 import { useAppearance } from '../../examples/useAppearance.js';
-import { skills } from '../examples/skills.js';
+import { skills, skillPrompt, useAgent } from '../examples/skills.js';
 import { StyleFields, usePreferences } from '../Preferences.js';
 import { PreviewCards } from '../PreviewCards.js';
 import { SiteLink } from '../SiteLink.js';
 import { SiteFooter, SiteHeader } from '../SiteNavigation.js';
+import { AgentSkills } from './AgentSkills.js';
 import athena from './assets/athena.png';
 import codiff from './assets/codiff.png';
 import fbtee from './assets/fbtee.svg';
@@ -60,7 +61,7 @@ const apps = [
     key: 'report',
     name: 'Technical report',
     short: 'Report',
-    skill: skills.report,
+    skill: 'report' as const,
     url: '/report',
   },
   {
@@ -69,7 +70,7 @@ const apps = [
     key: 'mockup',
     name: 'Design review',
     short: 'Review',
-    skill: skills.mockup,
+    skill: 'mockup' as const,
     url: '/mockup',
   },
   {
@@ -166,48 +167,6 @@ function Customize({ change, preferences }: ReturnType<typeof usePreferences>) {
   );
 }
 
-const install = 'pnpx @nkzw/design install';
-function AgentSkills() {
-  return (
-    <section aria-labelledby="agent-skills" className="agentSkills">
-      <div>
-        <h2 id="agent-skills">Use Apollo with your agent</h2>
-        <p>Install the skills once, then restart your agent.</p>
-        <div className="skillInstall">
-          <code>{install}</code>
-          <CopyButton iconOnly text={install}>
-            Copy install command
-          </CopyButton>
-        </div>
-      </div>
-      <div className="skillRequests">
-        {[
-          [skills.mockup.name, skills.mockup.request, 'mockup'],
-          [skills.report.name, skills.report.request, 'report'],
-          ['$design', 'Build a pull request inbox with a diff viewer.', 'codiff'],
-        ].map(([name, request, key]) => (
-          <a
-            href={'#examples/' + key}
-            key={name}
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-                return;
-              }
-              event.preventDefault();
-              selectExample(key);
-              requestAnimationFrame(() => document.getElementById('examples')?.scrollIntoView());
-            }}
-          >
-            <code>{name}</code>
-            <span>{request}</span>
-            <ArrowRightIcon aria-hidden />
-          </a>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function selectExample(key: string) {
   history.replaceState(history.state, '', '#examples/' + key);
   window.dispatchEvent(new Event('apollo-example'));
@@ -223,6 +182,7 @@ function subscribeExample(refresh: () => void) {
 }
 
 function Showcase({ density }: { density: string }) {
+  const { agent } = useAgent();
   const { location: destination } = useNavigation();
   const hash = useSyncExternalStore(
     subscribeExample,
@@ -271,9 +231,15 @@ function Showcase({ density }: { density: string }) {
             {skill ? (
               <>
                 <p>
-                  <code>{skill.name}</code> {skill.description}
+                  <code>
+                    {agent.prefix}
+                    {skill}
+                  </code>{' '}
+                  {skills[skill].description}
                 </p>
-                <CopyButton text={skill.prompt}>Copy example prompt</CopyButton>
+                <CopyButton text={skillPrompt(agent.prefix, skill).prompt}>
+                  Copy example prompt
+                </CopyButton>
                 <SiteLink href={url}>
                   <CornersOutIcon aria-hidden weight="bold" /> Expand
                 </SiteLink>

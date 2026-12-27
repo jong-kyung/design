@@ -197,6 +197,9 @@
   gap: var(--nkzw-space-tight);
   font-size: 13px;
 }
+.nkzw-review-caption {
+  min-width: 0;
+}
 .mock-caption strong {
   font-weight: 580;
 }
@@ -430,7 +433,7 @@
     flex-wrap: wrap;
     justify-content: center;
   }
-  .mock-caption {
+  .nkzw-review-caption {
     width: 100%;
   }
   .mock-toolbar
@@ -712,5 +715,36 @@
   }
   .mock-footer .mock-tools .nkzw-button {
     padding-inline: 4px;
+  }
+}
+
+.nkzw-review-handoff {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--nkzw-muted);
+}
+.nkzw-review-handoff strong {
+  display: block;
+  color: var(--nkzw-text);
+  font-weight: 580;
+}
+.mock-side .nkzw-review-handoff {
+  padding: var(--nkzw-space-12);
+  background: var(--nkzw-surface);
+  border-radius: var(--nkzw-radius);
+  box-shadow: 0 0 0 1px var(--nkzw-border);
+}
+.mock-main .nkzw-review-handoff {
+  display: none;
+}
+@container mock (width < 1040px) {
+  .mock-main .nkzw-review-handoff {
+    display: block;
+  }
+  .mock-scroll .nkzw-review-handoff {
+    margin-top: var(--nkzw-space-16);
+  }
+  .nkzw-review-caption:has(.nkzw-review-handoff) .mock-caption {
+    display: none;
   }
 }

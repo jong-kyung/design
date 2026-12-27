@@ -328,15 +328,111 @@ test('switching mobile examples preserves layout and state', async ({ page }) =>
   await showExample('fbtee');
   await expect(translation.getByRole('textbox')).toHaveValue('Kai');
 });
+test('moving diagonally into the skill preview keeps the active task', async ({ page }) => {
+  await openHome(page);
+  const section = page.locator('.agentSkills');
+  await section.scrollIntoViewIfNeeded();
+  const report = section.getByRole('button', { name: /Test an idea/ });
+  const preview = await section.locator('.skillExamples').boundingBox();
+  const row = await report.boundingBox();
+  const x = row.x + row.width / 4;
+  const y = row.y + row.height / 2;
+
+  for (const edge of [preview.y + 8, preview.y + preview.height - 8]) {
+    await page.mouse.move(x, y);
+    await expect(report).toHaveAttribute('aria-pressed', 'true');
+    await page.mouse.move(preview.x + 8, edge, { steps: 14 });
+    await expect(report).toHaveAttribute('aria-pressed', 'true');
+  }
+
+  // Stopping on a crossed task should still select it.
+  await page.mouse.move(x, y);
+  await section.getByRole('button', { name: /Compare designs/ }).hover();
+  await expect(section.getByRole('link', { name: 'Open full review' })).toBeVisible();
+  await section.getByRole('button', { name: /Build a screen/ }).hover();
+  await expect(section.getByRole('link', { name: 'Explore layers' })).toBeVisible();
+});
+
+test('skill previews stay aligned and use the selected agent in chat and the terminal', async ({
+  page,
+}) => {
+  const { button } = tools(page);
+  await openHome(page);
+  const skills = page.locator('.agentSkills');
+  const card = skills.locator('.skillExamples');
+  const height = () => card.evaluate((node) => node.offsetHeight);
+  const task = (name) => skills.getByRole('button', { name });
+  const initial = await height();
+  const agents = skills.getByRole('group', { name: 'Coding agent' });
+  await expect(agents.getByRole('radio').first()).toHaveAccessibleName('Claude Code');
+  await expect(agents.getByRole('radio').first()).toBeChecked();
+  const pin = skills.getByRole('button', { name: 'Comment on the dialogue' });
+  await pin.hover();
+  const comment = skills.getByText('move the chat bubble and message up');
+  await expect(comment).toBeVisible();
+  for (const name of ['Bottom', 'Compact']) {
+    await skills.getByRole('radio', { exact: true, name }).check();
+    await expect(pin).toHaveCount(0);
+    await expect(comment).toHaveCount(0);
+  }
+  await skills.getByRole('radio', { exact: true, name: 'Inline' }).check();
+  await expect(pin).toBeVisible();
+  await task(/Test an idea/).hover();
+  await expect(skills.getByRole('link', { name: 'Open full report' })).toBeVisible();
+  expect(await height()).toBe(initial);
+  const timeline = skills.getByRole('slider', { name: 'Replay time' });
+  await timeline.press('End');
+  await expect(skills.locator('.musicGrid [aria-busy="true"]')).toHaveCount(0);
+  await timeline.press('Home');
+  await expect(skills.getByRole('progressbar')).toHaveCount(2);
+  await skills.getByRole('radio', { name: '90 ms delay' }).check();
+  await expect(skills.getByText('Both versions load together')).toBeVisible();
+  await task(/Build a screen/).focus();
+  const mountain = skills.getByRole('button', { name: 'Mountain' });
+  await mountain.click();
+  await expect(mountain).toHaveAttribute('aria-pressed', 'false');
+  await skills.getByRole('radio', { name: 'Side by side' }).check();
+  await skills.getByRole('button', { name: 'Assemble' }).click();
+  await expect(skills.getByRole('button', { name: 'Separate' })).toBeVisible();
+  expect(await height()).toBe(initial);
+  await task(/Compare designs/).click();
+  await skills.getByRole('radio', { name: 'Bottom' }).check();
+  await button('Choose').click();
+  await expect(skills.getByText('“Apply my picks and build the feature.”')).toBeVisible();
+  expect(await height()).toBe(initial);
+  await expect(agents.getByRole('radio')).toHaveCount(4);
+  await agents.getByRole('radio', { name: 'Pi' }).check();
+  const install = skills.locator('.skillCommand code');
+  await expect(install.locator('.flag')).toHaveText('--agent');
+  await expect(install.locator('.value')).toHaveText('pi');
+  await button('Copy install command').click();
+  await page.waitForFunction(() => window.copied === 'pnpx @nkzw/design install --agent pi');
+  await button('Copy mockup prompt').click();
+  await page.waitForFunction(() => window.copied.startsWith('/skill:mockup '));
+  await page.evaluate(() => {
+    window.copied = '';
+  });
+  await skills.getByRole('link', { name: 'Open full review' }).click();
+  await page.waitForURL('**/mockup#mockups/dialogue/portrait/preview');
+  await expect(page.locator('.nkzw-direct-scene .portSpeech')).toHaveAttribute(
+    'data-mode',
+    'portrait',
+  );
+  await button('Copy example prompt').click();
+  await page.waitForFunction(() => window.copied?.startsWith('/skill:mockup '));
+  await page.reload();
+  await expect(page.locator('.exampleSkill code')).toHaveText('/skill:mockup');
+});
+
 test('report playback and scroll restoration', async ({ page }) => {
   const { button, control } = tools(page);
   await openHome(page);
   await page.setViewportSize({ height: 920, width: 1360 });
   await button('Copy install command').click();
-  await page.waitForFunction(() => window.copied === 'pnpx @nkzw/design install');
-  await page.getByRole('link', { name: /\$report/ }).click();
+  await page.waitForFunction(() => window.copied === 'pnpx @nkzw/design install --agent claude');
+  await page.getByRole('radio', { name: 'Technical report' }).check();
   await button('Copy example prompt').click();
-  await page.waitForFunction(() => window.copied?.startsWith('$report'));
+  await page.waitForFunction(() => window.copied?.startsWith('/report'));
   await page.evaluate(() => {
     window.copied = '';
   });
@@ -344,7 +440,7 @@ test('report playback and scroll restoration', async ({ page }) => {
   const elapsed = page.getByRole('slider', { name: 'Elapsed time' });
   await elapsed.press('End');
   await expect(elapsed).toHaveValue('906');
-  await expect(page.locator('.musicGrid [aria-busy="true"]')).toHaveCount(0);
+  await expect(page.locator('.streamReport .musicGrid [aria-busy="true"]')).toHaveCount(0);
   await button('90 ms').click();
   await expect(elapsed).toHaveValue('302');
   await control('History delay').press('ArrowRight');
@@ -372,7 +468,7 @@ test('report playback and scroll restoration', async ({ page }) => {
   await expandReport();
   await button('Source').click();
   await button('Copy prompt').click();
-  await page.waitForFunction(() => window.copied?.startsWith('$report'));
+  await page.waitForFunction(() => window.copied?.startsWith('/report'));
   await page.keyboard.press('Escape');
   await page.getByRole('link', { exact: true, name: 'Apollo' }).click();
   await elapsed.waitFor();
@@ -392,7 +488,7 @@ test('mockup choices, expansion and reload', async ({ page }) => {
   const expand = page.getByRole('link', { exact: true, name: 'Expand' });
   await page.getByRole('radio', { name: 'Design review' }).check();
   await button('Copy example prompt').click();
-  await page.waitForFunction(() => window.copied?.startsWith('$mockup'));
+  await page.waitForFunction(() => window.copied?.startsWith('/mockup'));
   await button('Open B · Viewfinder').click();
   await button('Choose B · Viewfinder').click();
   await button('Next').click();
@@ -425,7 +521,12 @@ test('mockup choices, expansion and reload', async ({ page }) => {
   await button('Choose A · Field receipt').click();
   assert.equal(new URL(page.url()).hash, '#examples/mockup');
   await expand.click();
-  await button('Clear A · Field receipt').waitFor();
+  // The embedded review at /#examples/mockup also matches **/mockup.
+  await page.waitForURL(({ pathname }) => pathname === '/mockup');
+  await page
+    .locator('.examplePage')
+    .getByRole('button', { name: 'Clear A · Field receipt' })
+    .waitFor();
   await button('Preview flow').click();
   await button('Play opening').click();
   await button('Pause').click();

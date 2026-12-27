@@ -69,7 +69,12 @@ test('local reviews save a portable export and reject stale edits', async ({
     await button('Add note').click();
     await page.getByRole('textbox', { name: 'Notes on search' }).fill('Keep the filters.');
     await page.keyboard.press('Escape');
+    const handoff = page
+      .getByText('“Apply my picks and build the feature.”')
+      .filter({ visible: true });
+    await expect(handoff).toHaveCount(0);
     await button('Choose A · Rows').click();
+    await expect(handoff).toBeVisible();
     await expect.poll(() => read()?.decisions[0].choice).toBe('rows');
     const saved = read();
     expect(saved).toMatchObject({
@@ -120,12 +125,14 @@ test('local reviews save a portable export and reject stale edits', async ({
     await expect.poll(() => read().decisions[0].revision).toBe('second');
     expect(read().decisions[0]).toMatchObject({ choice: null, status: 'updated' });
     expect(read().records).toEqual(saved.records);
+    await expect(handoff).toHaveCount(0);
     await button('Comment').click();
     await page.locator('.nkzw-review-aim').click({ position: { x: 120, y: 90 } });
     await comment.press('Escape');
     await expect(page.locator('.nkzw-review-pin')).toHaveCount(0);
     await button('Comment').click();
     await page.locator('.nkzw-review-aim').click({ position: { x: 120, y: 90 } });
+    await comment.click();
     await comment.fill('Draft');
     const pin = page.locator('.nkzw-review-pin');
     const marker = await pin.boundingBox();

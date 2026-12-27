@@ -9,6 +9,7 @@ import {
   NumberInput,
   Search,
   Select,
+  TableOfContents,
   TagInput,
   Textarea,
   TextField,
@@ -70,6 +71,44 @@ test('reopening a search filter during its exit animation discards canceled edit
   exit.cancel();
   await expect.element(lines).toHaveValue('80');
   expect(onChange).not.toHaveBeenCalled();
+});
+
+function center(element: Element) {
+  const rect = element.getBoundingClientRect();
+  return rect.top + rect.height / 2;
+}
+
+test('an overflowing table of contents aligns its dot and click targets with visible rows', async ({
+  onTestFinished,
+}) => {
+  const items = Array.from({ length: 60 }, (_, i) => ({ id: String(i), label: 'Section ' + i }));
+  function Outline() {
+    const [value, setValue] = useState('0');
+    return (
+      <div style={{ height: 380, position: 'relative' }}>
+        <TableOfContents items={items} label="Contents" onChange={setValue} value={value} />
+      </div>
+    );
+  }
+  onTestFinished(mount(<Outline />));
+  const rail = page.getByRole('button', { name: /^Contents,/ });
+  await rail.hover();
+  const nav = page.getByRole('navigation', { name: 'Contents' }).element();
+  const list = nav.querySelector<HTMLElement>('.nkzw-contents-list')!;
+  const dot = nav.querySelector('.nkzw-contents-dot')!;
+  const row = list.children[34];
+  row.scrollIntoView({ block: 'center' });
+  await page.getByRole('button', { exact: true, name: 'Section 34' }).click();
+  await expect.element(rail).toHaveAccessibleName('Contents, Section 34');
+  await expect.poll(() => center(dot)).toBeCloseTo(center(row));
+  list.scrollTop += 17;
+  await expect.poll(() => center(dot)).toBeCloseTo(center(row));
+  const next = list.children[35];
+  await rail.click({
+    position: { x: 22, y: center(next) - rail.element().getBoundingClientRect().top },
+  });
+  await expect.element(rail).toHaveAccessibleName('Contents, Section 35');
+  await expect.poll(() => center(dot)).toBeCloseTo(center(next));
 });
 
 test('arrow keys move the lens from its current position, including after hover', async ({

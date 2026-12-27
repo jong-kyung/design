@@ -23,7 +23,15 @@ import {
   type TagInputProps as BaseTagInputProps,
 } from './unstyled.js';
 
+export { TableOfContents, type TableOfContentsProps } from './TableOfContents.js';
 export { accents, shapes };
+export {
+  ActivityList,
+  type ActivityItem,
+  type ActivityListProps,
+  ChangeCount,
+  type ChangeCountProps,
+} from './Activity.js';
 export { AdaptiveSelect, type AdaptiveSelectProps } from './AdaptiveSelect.js';
 export { FilterInput, type FilterInputProps } from './FilterInput.js';
 export { Search, type SearchProps } from './Search.js';

@@ -461,6 +461,18 @@ export function source(
         );
       case 'Holo':
         return element(attrs('variant', 'mode'), text(children));
+      case 'ActivityList':
+        return element([
+          'label="Build"',
+          'items={[\n  { id: "package", title: "Built the package", meta: "12 s" },\n  { id: "check", title: ' +
+            quote(values.title) +
+            ', detail: ' +
+            quote(values.detail) +
+            (values.loading ? ', loading: true' : '') +
+            ' },\n]}',
+        ]);
+      case 'ChangeCount':
+        return element(attrs('additions', 'deletions'));
       case 'TextShimmer':
         return element(
           [

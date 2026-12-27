@@ -1,0 +1,390 @@
+.agentSkills {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(24px, 4cqi, 48px);
+  margin-bottom: var(--nkzw-space-48);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.agentSkills :is(strong, button) {
+  font-weight: 560;
+}
+.agentSkills p,
+.skillResult {
+  color: var(--nkzw-muted);
+}
+.agentSkills code {
+  font: 500 14px/1.5 var(--nkzw-mono);
+  letter-spacing: -0.035em;
+  color: var(--nkzw-accent);
+}
+.skillIntro > p {
+  margin-top: var(--nkzw-space-8);
+  text-wrap: pretty;
+  max-width: 42ch;
+}
+.skillTasks {
+  display: grid;
+  gap: var(--nkzw-space-4);
+  margin-block: var(--nkzw-space-24);
+}
+.skillTasks button {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--nkzw-space-12);
+  align-items: center;
+  padding: var(--nkzw-space-12) var(--nkzw-space-16);
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  letter-spacing: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--nkzw-radius);
+}
+.skillTasks svg {
+  color: var(--nkzw-muted);
+}
+.skillTasks button[aria-pressed='true'] {
+  background: var(--nkzw-surface);
+  box-shadow:
+    0 0 0 1px var(--nkzw-border),
+    0 4px 16px -4px #19183e18;
+}
+.skillTasks button[aria-pressed='true'] svg {
+  color: var(--nkzw-accent);
+}
+.skillLine,
+.skillLine a,
+.skillCommand,
+.skillPrompt,
+.skillResult {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nkzw-space-8);
+}
+.skillLine a {
+  font-weight: 540;
+  font-size: 14px;
+}
+.skillLine a svg {
+  font-size: 16px;
+}
+.skillInstall {
+  display: grid;
+  gap: var(--nkzw-space-8);
+  font-size: 14px;
+}
+.skillCommand,
+.skillPrompt {
+  background: var(--nkzw-subtle);
+  border-radius: var(--nkzw-radius);
+  padding: var(--nkzw-space-8) var(--nkzw-space-12) var(--nkzw-space-8) var(--nkzw-space-16);
+}
+.skillInstall .skillCommand {
+  padding: var(--nkzw-space-4) var(--nkzw-space-4) var(--nkzw-space-4) var(--nkzw-space-12);
+}
+.skillCommand code {
+  font-size: 13px;
+  color: var(--nkzw-text);
+}
+.skillCommand code > span + span {
+  display: inline-block;
+  min-width: 16ch;
+  white-space: nowrap;
+}
+.skillPrompt .nkzw-button,
+.skillCommand .nkzw-button,
+.skillResult .nkzw-button {
+  flex: none;
+}
+.skillExamples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nkzw-space-12);
+  background: var(--nkzw-surface);
+  padding: var(--nkzw-space-20);
+  border-radius: var(--nkzw-panel-radius);
+  box-shadow:
+    0 0 0 1px var(--nkzw-border),
+    0 2px 6px #23204805,
+    0 16px 36px -16px #23204825;
+}
+/* Share each row's intrinsic size, including the longest prompt at this width. */
+.skillExample {
+  --nkzw-segment-max-width: none;
+  display: grid;
+  grid-row: 1 / span 5;
+  grid-column: 1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.skillExample[inert] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.skillScene {
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--nkzw-panel-radius);
+  background: var(--nkzw-subtle);
+}
+.skillScene .portScene {
+  width: 100%;
+  height: 100%;
+}
+.skillPin {
+  position: absolute;
+  right: 5%;
+  bottom: calc(100% - 12px);
+  display: grid;
+  place-items: center;
+  padding: var(--nkzw-space-4);
+  border: 0;
+  background: none;
+  color: var(--nkzw-accent);
+  filter: drop-shadow(0 1px 2px #091f4b50) drop-shadow(0 4px 8px #091d4d30);
+}
+.skillComment.nkzw-popover {
+  width: min(304px, var(--available-width));
+  text-wrap: balance;
+  padding: var(--nkzw-space-12);
+  font: 460 15px/1.4 var(--nkzw-font);
+  color: var(--nkzw-text);
+  letter-spacing: -0.02em;
+  border-radius: var(--nkzw-panel-radius);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skillPin {
+    transition: scale var(--nkzw-duration-fast) var(--nkzw-ease);
+  }
+  .skillPin:is(:hover, [aria-expanded='true']) {
+    scale: 1.1;
+  }
+}
+.skillReplay {
+  container: skill-replay / inline-size;
+  display: grid;
+  align-content: space-evenly;
+  gap: var(--nkzw-space-12);
+  padding: clamp(12px, 2cqi, 24px);
+  background: linear-gradient(145deg, var(--nkzw-selected), transparent 85%), var(--nkzw-canvas);
+  border-radius: var(--nkzw-panel-radius);
+  font-variant-numeric: tabular-nums;
+}
+.skillFinding {
+  font-size: clamp(16px, 5cqi, 28px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.skillFinding em {
+  color: var(--nkzw-accent);
+  font-style: normal;
+}
+.skillReplay .musicGrid {
+  position: relative;
+  grid-template-columns: 1.7fr 1fr 0.9fr 1.15fr;
+  align-items: center;
+  border-radius: var(--nkzw-panel-radius);
+  background: var(--nkzw-surface);
+  padding: var(--nkzw-space-12);
+  box-shadow:
+    0 1px 4px #1315420a,
+    0 0 0 1px var(--nkzw-border);
+}
+.skillReplay .musicGrid:has(.nkzw-progress) > div {
+  visibility: hidden;
+}
+.skillReplay .nkzw-progress {
+  position: absolute;
+  inset-inline: var(--nkzw-space-16);
+  width: auto;
+  font-size: 13px;
+  color: var(--nkzw-muted);
+}
+.skillReplay .musicGrid > div {
+  grid-column: auto;
+  box-shadow: none;
+  gap: var(--nkzw-space-4);
+  padding: 0;
+}
+.skillReplay .musicGrid .album {
+  gap: var(--nkzw-space-8);
+}
+.skillReplay .musicGrid .album strong {
+  font-size: 15px;
+}
+.skillReplay .musicGrid .history > div {
+  height: 28px;
+}
+.skillReplay .musicGrid .sleeve {
+  width: 9cqi;
+  background: url('../prints/afterglow.webp') center/cover;
+}
+.skillPlayback output {
+  min-width: 6ch;
+  text-align: end;
+  font: 13px var(--nkzw-mono);
+}
+.skillStudio {
+  grid-row: 4 / span 2;
+  display: grid;
+}
+.skillStudio .nkzw-exploded-view {
+  align-content: stretch;
+  grid-template-rows: 1fr auto;
+  gap: var(--nkzw-space-12);
+}
+.skillStudio .nkzw-plate-pair {
+  padding: clamp(12px, 3cqi, 24px);
+  border-radius: var(--nkzw-panel-radius);
+  background:
+    radial-gradient(ellipse at 26% 74%, light-dark(#ffdfc785, #d976502b), transparent 55%),
+    radial-gradient(ellipse at 32% 18%, light-dark(#90cbff66, #739fea44), transparent 65%),
+    var(--nkzw-canvas);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3cqi;
+}
+.skillStudio .nkzw-plates {
+  width: min(35cqi, 210px);
+}
+.skillStudio .nkzw-layer-list {
+  grid-template-columns: 1fr;
+  gap: var(--nkzw-space-8);
+}
+.skillStudio .nkzw-layer-list > strong {
+  text-align: left;
+}
+.skillStudio .nkzw-layer-list button {
+  padding: var(--nkzw-space-4) var(--nkzw-space-12) var(--nkzw-space-4) var(--nkzw-space-4);
+}
+.skillStudio .nkzw-separate {
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: var(--nkzw-space-12);
+  min-height: 40px;
+}
+@container skill-replay (width < 460px) {
+  .skillReplay .musicGrid {
+    grid-template-columns: 1.45fr 1fr 0.8fr;
+    padding: var(--nkzw-space-8);
+  }
+  .skillReplay .musicGrid .history {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--nkzw-space-8);
+  }
+  .skillReplay .musicGrid .history > div {
+    height: 15px;
+    flex: 1;
+  }
+  .skillReplay .musicPanel header {
+    margin-bottom: var(--nkzw-space-4);
+    font-size: 13px;
+  }
+  .skillReplay .musicGrid span {
+    font-size: 11px;
+  }
+  .skillReplay .musicGrid .album {
+    gap: var(--nkzw-space-4);
+  }
+  .skillReplay .musicGrid .album strong {
+    font-size: 13px;
+  }
+}
+@container skill-replay (width < 310px) {
+  .skillReplay .musicGrid .sleeve {
+    display: none;
+  }
+  .skillReplay .nkzw-progress {
+    font-size: 12px;
+  }
+}
+@container nkzw-plates (width < 450px) {
+  .skillStudio .nkzw-layer-list button {
+    padding: var(--nkzw-space-8);
+  }
+  .skillStudio .nkzw-layer-list > strong {
+    font-size: 17px;
+    margin: 0;
+  }
+  .skillStudio .nkzw-separate button {
+    width: 100%;
+  }
+}
+.skillResult {
+  font-size: 14px;
+}
+.skillReply {
+  display: grid;
+  align-items: center;
+}
+.skillReply > * {
+  grid-area: 1 / 1;
+}
+.skillReply > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.skillResult strong {
+  display: block;
+  color: var(--nkzw-text);
+}
+.skillReply + .nkzw-button {
+  min-width: 88px;
+}
+@container (width < 940px) {
+  .agentSkills {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--nkzw-space-20);
+  }
+  .skillIntro > p {
+    max-width: none;
+  }
+  .skillTasks {
+    margin-block: var(--nkzw-space-16);
+  }
+  .skillTasks button {
+    padding: var(--nkzw-space-8) var(--nkzw-space-12);
+  }
+  .skillInstall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--nkzw-space-16);
+  }
+  .skillInstall strong,
+  .skillInstall p {
+    grid-column: 1/-1;
+  }
+}
+@container (width < 700px) {
+  .skillInstall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agentSkills {
+    font-size: 14px;
+  }
+  .skillExamples {
+    padding: var(--nkzw-space-12);
+  }
+  .skillPrompt {
+    padding: var(--nkzw-space-8);
+  }
+  .skillTasks button {
+    gap: var(--nkzw-space-8);
+  }
+  .skillLine a,
+  .skillResult,
+  .skillPrompt code,
+  .skillTasks code {
+    font-size: 13px;
+  }
+  .skillExample .nkzw-segments label {
+    padding-inline: var(--nkzw-space-4);
+  }
+}

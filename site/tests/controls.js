@@ -25,7 +25,27 @@ export async function checkControls(page, slug) {
   const demo = page.locator('.demo');
   const props = page.locator('.properties');
   const chart = demo.locator('.nkzw-chart');
-  if (slug === 'report-workspace') {
+  if (slug === 'table-of-contents') {
+    const toc = demo.getByRole('navigation', { name: 'Trip notes' });
+    const rail = toc.getByRole('button', { name: /^Trip notes,/ });
+    await rail.hover();
+    const port = toc.getByRole('button', { exact: true, name: 'At the port' });
+    await port.click();
+    await expect(port).toHaveAttribute('aria-current', 'location');
+    await toc.getByRole('button', { exact: true, name: 'Heading home' }).click();
+    await expect(rail).toHaveAccessibleName('Trip notes, Heading home');
+    await demo
+      .locator('strong')
+      .last()
+      .hover({ position: { x: 4, y: 6 } });
+    await expect(rail).toHaveAttribute('aria-expanded', 'false');
+    await rail.press('Enter');
+    await toc.getByRole('button', { exact: true, name: 'Heading home' }).press('Home');
+    await expect(toc.getByRole('button', { exact: true, name: 'Along the coast' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(rail).toBeFocused();
+    await expect(rail).toHaveAttribute('aria-expanded', 'false');
+  } else if (slug === 'report-workspace') {
     const rate = demo.getByRole('spinbutton', { name: 'Cache hit rate' });
     await rate.press('ArrowRight');
     await expect(rate).toHaveAttribute('aria-valuenow', '61');

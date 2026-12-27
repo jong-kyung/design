@@ -899,6 +899,7 @@ body {
       [data-demo='Markdown'],
       [data-demo='Image'],
       [data-demo='Disclosure'],
+      [data-demo='TableOfContents'],
       [data-demo='Pagination'],
       [data-demo='Toolbar']
     )
@@ -941,6 +942,7 @@ body {
   [data-component='DataTable'],
   [data-component='Tree'],
   [data-component='Disclosure'],
+  [data-component='TableOfContents'],
   [data-component='Pagination']
 ) {
   --nkzw-preview-height: 320px;

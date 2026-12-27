@@ -1,0 +1,77 @@
+.musicPanel header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+}
+.musicPanel header span {
+  font: 13px var(--nkzw-mono);
+  color: var(--nkzw-muted);
+}
+.musicGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.musicGrid > div {
+  background-color: var(--nkzw-surface);
+  padding: 12px 16px;
+  box-shadow:
+    0 1px 4px #1315420a,
+    0 0 0 1px var(--nkzw-border);
+  border-radius: var(--nkzw-radius);
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.musicGrid strong {
+  font-size: clamp(16px, 2.65cqw, 23px);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.musicGrid span {
+  display: block;
+  color: var(--nkzw-muted);
+  font-size: 13px;
+}
+.musicGrid .history,
+.musicGrid .album {
+  grid-column: 1/-1;
+}
+.musicGrid .album {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.musicGrid .album strong {
+  font-size: 16px;
+}
+.musicGrid > [aria-busy='true'] {
+  background-color: var(--nkzw-shimmer-base);
+}
+.sleeve {
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: calc(var(--nkzw-radius) * 0.65);
+  background:
+    linear-gradient(165deg, transparent 59%, #403396 60%, #706bdf 68%, #27215e 70%),
+    radial-gradient(circle at 60% 45%, #ffeed9 17%, transparent 18%),
+    linear-gradient(160deg, #473fab, #f398ca 46%, #ffbf88 58%, #6448ca);
+}
+.history > div {
+  display: flex;
+  align-items: end;
+  gap: 1.5%;
+  height: 48px;
+}
+.history i {
+  flex: 1;
+  background: linear-gradient(
+    var(--nkzw-accent-fill),
+    color-mix(in srgb, var(--nkzw-accent-fill) 60%, transparent)
+  );
+  border-radius: calc(var(--nkzw-radius) * 0.22);
+}

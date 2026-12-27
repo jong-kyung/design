@@ -73,7 +73,8 @@
   .nkzw-text-shimmer {
     display: inline-block;
     box-sizing: border-box;
-    max-width: 100%;
+    /* Include the overhang in shrink-to-fit parents so the last word stays on the line. */
+    max-width: calc(100% + 0.22em);
     padding: 0.09em 0.11em;
     margin: -0.09em -0.11em;
     overflow-wrap: anywhere;
