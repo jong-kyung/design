@@ -24,6 +24,11 @@ export default defineConfig({
     options: { typeCheck: true },
     overrides: [
       {
+        // Report starters are copied to standalone projects and import the public package.
+        files: ['design/skills/report/assets/**'],
+        rules: { 'workspaces/no-absolute-imports': 'off' },
+      },
+      {
         files: ['**/scripts/**', '**/__tests__/**'],
         rules: { 'no-console': 'off', 'react/globals': 'off' },
       },
@@ -61,10 +66,16 @@ export default defineConfig({
       },
       'build:fixtures': {
         cache: {
+          input: [
+            { auto: true },
+            'design/skills/report/assets/**',
+            'design/skills/report/scripts/**',
+          ],
           output: [
             'dist/starter.html',
             'dist/report.html',
             'dist/technical.html',
+            'dist/workspace.html',
             'dist/slides/index.html',
           ],
         },
@@ -122,6 +133,7 @@ export default defineConfig({
             'dist/starter.html',
             'dist/report.html',
             'dist/technical.html',
+            'dist/workspace.html',
             'dist/slides/index.html',
           ],
           output: [],

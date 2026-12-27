@@ -32,6 +32,7 @@ export type { ActionTone, ControlSize, FeedbackTone, FieldVariant } from './prop
 export type Shape = (typeof shapes)[number];
 export type Accent = (typeof accents)[number];
 export { Shimmer, shimmerVariants, type ShimmerProps, type ShimmerVariant } from './Shimmer.js';
+export { TextShimmer, textShimmerDefaults, type TextShimmerProps } from './TextShimmer.js';
 export { Holo, holoVariants, type HoloProps, type HoloVariant } from './Holo.js';
 export { Note, type NoteProps } from './Note.js';
 export { Notification, type NotificationProps } from './Notification.js';

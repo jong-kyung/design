@@ -167,7 +167,9 @@ for (const route of slugs) {
       }
     };
 
-    if (['animated-number', 'expandable-surface', 'holo', 'motion'].includes(route)) {
+    if (
+      ['animated-number', 'expandable-surface', 'holo', 'motion', 'text-shimmer'].includes(route)
+    ) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
     }
     await openGuide(page, route);
@@ -407,6 +409,39 @@ for (const route of slugs) {
           await chooseProperty(props, 'Mode', 'static');
           await holo.hover();
           assert.equal(await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x')), '');
+          break;
+        }
+        case 'text-shimmer': {
+          const text = demo.locator('.nkzw-text-shimmer');
+          await expect(text).toHaveText('Thinking');
+          const position = () =>
+            text.evaluate((el) => {
+              const { height, width, x, y } = el.getBoundingClientRect();
+              return [x + scrollX, y + scrollY, width, height];
+            });
+          const bounds = await position();
+          for (const [variant, animation, duration, intensity] of [
+            ['silver', 'nkzw-text-sweep', '2.1s', '85'],
+            ['pearl', 'nkzw-shimmer', '2.4s', '70'],
+            ['pulse', 'nkzw-text-pulse', '2s', '80'],
+          ]) {
+            await chooseProperty(props, 'Variant', variant);
+            await expect(text).toHaveCSS('animation-name', animation);
+            await expect(text).toHaveCSS('animation-duration', duration);
+            await expect(props.getByRole('spinbutton', { name: 'Intensity' })).toHaveAttribute(
+              'aria-valuenow',
+              intensity,
+            );
+          }
+          await props.getByLabel('Paused').check();
+          await expect(text).toHaveCSS('animation-play-state', 'paused');
+          await props.getByLabel('Loading').uncheck();
+          await expect(text).toHaveCSS('animation-name', 'none');
+          assert.deepEqual(await position(), bounds);
+          await props.getByLabel('Loading').check();
+          await page.emulateMedia({ reducedMotion: 'reduce' });
+          await expect(text).toHaveCSS('animation-name', 'none');
+          await expect(text).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
           break;
         }
         case 'shimmer': {

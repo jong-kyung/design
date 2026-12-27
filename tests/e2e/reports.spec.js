@@ -411,3 +411,36 @@ test('the report starter lets readers find the cache break-even point', async ({
   await expect(answer).toContainText('save 80 ms');
   await fits(390);
 });
+
+test('the offline workspace connects the experiment to the handoff', async ({
+  button,
+  fits,
+  open,
+  page,
+}) => {
+  await open('workspace.html');
+  const panels = page.locator('.nkzw-racer');
+  await expect(panels).toContainText(['0 of 4', '3 of 4']);
+  await button('90 ms').click();
+  await expect(panels).toContainText(['4 of 4', '4 of 4']);
+  await expect(page.getByText('Keep one response')).toBeVisible();
+  await button('900 ms').click();
+  const plan = page.getByRole('link', { name: 'Plan' });
+  await plan.click();
+  await expect(plan).toHaveAttribute('aria-current', 'location');
+  await page.getByText('The proxy forwards chunks').click();
+  await button('Copy instructions').click();
+  await expect.poll(() => page.evaluate(() => window.copied)).toContain('Disable buffering');
+  await fits(390);
+  await button('Reset').click();
+  await expect(page.getByText('Stream the music panels', { exact: true })).toBeVisible();
+});
+
+test.describe('the initial report without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('renders the recommendation and evidence', async ({ open, page }) => {
+    await open('workspace.html');
+    await expect(page.locator('h1')).toContainText('Show the album');
+    await expect(page.locator('#evidence')).toContainText('604 ms');
+  });
+});

@@ -1,5 +1,15 @@
 import type { Accent, Shape } from '@nkzw/design';
-import { AdaptiveSelect, Box, Button, Field, Switch, Textarea, TextField } from '@nkzw/design';
+import {
+  textShimmerDefaults,
+  type ShimmerVariant,
+  AdaptiveSelect,
+  Box,
+  Button,
+  Field,
+  Switch,
+  Textarea,
+  TextField,
+} from '@nkzw/design';
 import { Scrubber, type ScrubberProps } from '@nkzw/design/scrubber';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/ArrowCounterClockwise';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -41,6 +51,7 @@ function NumericProperty(props: ScrubberProps) {
 
 export type ComponentName =
   | 'Header'
+  | 'ReportWorkspace'
   | 'Footer'
   | 'ExpandableSurface'
   | 'ImageAtmosphere'
@@ -136,6 +147,7 @@ const placement = {
   ProjectCard: 'top',
   RadioGroup: 'top',
   RankedBars: 'top',
+  ReportWorkspace: 'top',
   ScatterPlot: 'top',
   Scrubber: 'center',
   Search: 'top',
@@ -159,6 +171,7 @@ const placement = {
   TagInput: 'top',
   Textarea: 'top',
   TextField: 'center',
+  TextShimmer: 'center',
   Toolbar: 'center',
   Tooltip: 'center',
   Tree: 'top',
@@ -203,6 +216,7 @@ const textPreviews = new Set<Example>([
   'Switch',
   'TabList',
   'Tabs',
+  'TextShimmer',
   'Toolbar',
   'ValidationSummary',
 ]);
@@ -298,7 +312,13 @@ export function example<Name extends Example, C extends Controls>(
       setVersion((n) => n + 1);
     }
     const set = (key: keyof C, value: Value) =>
-      setValues((current) => ({ ...current, [key]: value }));
+      setValues((current) => ({
+        ...current,
+        ...(name === 'TextShimmer' && key === 'variant'
+          ? textShimmerDefaults[value as ShimmerVariant]
+          : null),
+        [key]: value,
+      }));
     return (
       <>
         <div
@@ -383,6 +403,9 @@ export function example<Name extends Example, C extends Controls>(
                   );
                 }
                 const inactive =
+                  (name === 'TextShimmer' &&
+                    !values.loading &&
+                    ['variant', 'paused', 'duration', 'intensity'].includes(key)) ||
                   (name === 'Progress' &&
                     (key === 'value' || key === 'showValue') &&
                     Boolean(values.indeterminate)) ||

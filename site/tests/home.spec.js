@@ -426,7 +426,7 @@ test('mockup choices, expansion and reload', async ({ page }) => {
   assert.equal(new URL(page.url()).hash, '#examples/mockup');
   await expand.click();
   await button('Clear A · Field receipt').waitFor();
-  await button('Combined preview').click();
+  await button('Preview flow').click();
   await button('Play opening').click();
   await button('Pause').click();
   const opening = page.getByRole('slider', { name: 'Opening time' });

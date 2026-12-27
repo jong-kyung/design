@@ -6,7 +6,7 @@ import { test, fixture } from './fixtures.js';
 test.use({ offline: true });
 test('mockup choices, annotations and combined preview', async ({ button, fits, page }) => {
   const output = await fixture('scripts/mockup-fixture.tsx');
-  const combined = button('Combined preview');
+  const combined = button('Preview flow');
   for (const scenario of ['single', 'independent', 'combined']) {
     await page.setContent('<body data-scenario="' + scenario + '"><div id="root"></div></body>');
     await page.addStyleTag({
@@ -26,7 +26,7 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
       await page.setViewportSize(original);
     }
   }
-  await expect(page.locator('.mock-tile .mock-recommendation')).toHaveCount(2);
+  await expect(page.locator('.mock-tile .nkzw-review-badge')).toHaveCount(2);
   await expect(page.locator('.mock-tile[data-picked="true"]')).toHaveCount(0);
   await page.keyboard.press('?');
   await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
@@ -41,9 +41,11 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await button('Next').waitFor();
-  await expect(page.locator('.mock-footer .mock-recommendation')).toHaveText(
-    'Recommended · B · Cards — Cover art makes a familiar book easier to spot.',
-  );
+  await expect(combined).toBeDisabled();
+  await expect(page.locator('.mock-toolbar select')).toHaveCount(0);
+  await page.locator('.mock-options .nkzw-review-badge').hover();
+  await page.getByText('Cover art makes a familiar book easier to spot.').waitFor();
+  await button('Add note').click();
   const note = page.getByRole('textbox', { name: 'Notes on search' });
   await note.fill('Keep this');
   // Match ProseMirror's modifier to the browser platform, not the test host.
@@ -52,6 +54,7 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await page.keyboard.press(mac ? 'Meta+b' : 'Control+b');
   await note.locator('strong').waitFor();
   await note.press('ArrowLeft');
+  await page.keyboard.press('Escape');
   await button('Overview').click();
   await expect(page.locator('textarea, .nkzw-markdown-tools')).toHaveCount(0);
   assert.deepEqual(
@@ -65,7 +68,9 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await saved.fill('Other note');
   await page.keyboard.press('Escape');
   await button('Open A · Rows').first().click();
+  await button('Edit note').click();
   await note.locator('strong').getByText('Keep this').waitFor();
+  await page.keyboard.press('Escape');
   await button('Decisions').click();
   await page.locator('.mock-record .nkzw-markdown strong').getByText('Keep this').waitFor();
   await page.locator('.mock-record .nkzw-markdown').getByText('Other note').waitFor();
@@ -77,16 +82,25 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   );
   await page.keyboard.press('Escape');
   await button('Choose A · Rows').click();
+  await expect(combined).toBeEnabled();
+  await expect(combined).not.toHaveAttribute('data-complete');
+  await expect(page.locator('.mock-options .nkzw-review-badge')).toHaveCount(2);
   await page.getByRole('radio', { name: 'B · Cards' }).check();
   await combined.click();
   await page.locator('.mock-canvas').getByText('rows and rows').waitFor();
-  await button('Preview').click();
+  await button('Back').click();
   await button('Choose B · Cards').click();
+  await expect(page.locator('.mock-options .nkzw-review-badge')).toHaveCount(1);
+  await expect(page.locator('.mock-options .nkzw-review-badge')).toHaveAttribute(
+    'data-choice',
+    'gold',
+  );
   await page.keyboard.press('c');
   await button('Open Search · B · Cards').waitFor();
   await expect(page.locator('.mock-tile')).toHaveCount(1);
   await page.keyboard.press('n');
   await button('Choose A · Rows').click();
+  await expect(combined).toHaveAttribute('data-complete', 'true');
   await page.locator('.mock-footer').getByRole('button', { name: 'Review choices' }).click();
   await button('Open Search · B · Cards').click();
   await button('Next').click();
@@ -104,9 +118,13 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await page.keyboard.press('k');
   await button('Clear B · Cards').waitFor();
   await fits(390);
-  await button('More').click();
-  await page.getByRole('menuitem', { name: 'Combined preview' }).click();
+  await page.locator('.nkzw-review-jump button').click();
+  await page.getByRole('menuitemradio', { name: 'Saved' }).click();
+  await button('Choose A · Rows').waitFor();
+  await page.locator('.nkzw-review-jump button').click();
+  await page.getByRole('menuitemradio', { name: 'Search' }).click();
+  await combined.click();
   await page.locator('.mock-canvas').getByText('cards and rows').waitFor();
-  await button('Preview').click();
+  await button('Back').click();
   await button('Clear B · Cards').waitFor();
 });

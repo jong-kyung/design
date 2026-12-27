@@ -41,6 +41,9 @@ pnpx @nkzw/design uninstall [--agent <name>]
 pnpx @nkzw/design mockup <review.html> [--port <number>]
   Serve one local review and save feedback beside it as <review>.decisions.json.
 
+pnpx @nkzw/design report --new <directory> [performance|architecture|planning|debugging|comparison|budget]
+  Create a clean React workspace or name an example to copy. Build to one offline HTML file.
+
 pnpx @nkzw/design report <body.html> [title] [theme] [accent] [shape]
   Write a standalone report to stdout.`;
 
@@ -191,6 +194,9 @@ try {
   } else if (command === 'mockup') {
     const { serveMockup } = await import('./mockup.js');
     await serveMockup(args);
+  } else if (command === 'report' && args[0] === '--new') {
+    const { createReport } = await import('../skills/report/scripts/create.mjs');
+    createReport(args.slice(1));
   } else if (command === 'report' && args.length && args.length <= 5) {
     const { writeReport } = await import('./report.js');
     await writeReport(args);

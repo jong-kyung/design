@@ -3,6 +3,7 @@ import { CodeBlock } from '@tiptap/extension-code-block';
 import { Image } from '@tiptap/extension-image';
 import { BulletList, bulletListInputRegex, TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableCell, TableHeader, TableKit } from '@tiptap/extension-table';
+import { Fragment, Slice, type ResolvedPos } from '@tiptap/pm/model';
 import { Plugin } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
 import type {
@@ -247,6 +248,55 @@ const paragraph = (content: Array<JSONContent> = []): JSONContent => ({
 const text = (value: string, marks: Array<Mark> = []): Array<JSONContent> =>
   value ? [{ marks, text: value, type: 'text' }] : [];
 
+const htmlBreak = /^<br\s*\/?>$/i;
+
+// A blank line between runs of prose starts a paragraph. Keep edge breaks
+// and any extra breaks in longer runs so they can round-trip as <br>.
+function splitParagraph<T>(nodes: ReadonlyArray<T>, isBreak: (node: T) => boolean) {
+  const parts: Array<ReadonlyArray<T>> = [];
+  let start = 0;
+  let breaks = 0;
+  for (let i = 0; i < nodes.length; i++) {
+    if (isBreak(nodes[i])) {
+      breaks++;
+      continue;
+    }
+    if (breaks >= 2 && i - breaks > start) {
+      parts.push(nodes.slice(start, i - 2));
+      start = i;
+    }
+    breaks = 0;
+  }
+  parts.push(start ? nodes.slice(start) : nodes);
+  return parts;
+}
+
+export function normalizePastedParagraphs(slice: Slice, position: ResolvedPos) {
+  const { hardBreak, paragraph } = position.doc.type.schema.nodes;
+  // A table cell only accepts a single paragraph.
+  if (position.parent.type !== paragraph || position.node(-1)?.type.spec.isolating) {
+    return slice;
+  }
+  const split = (fragment: Fragment) =>
+    splitParagraph(fragment.content, (node) => node.type === hardBreak);
+  const { content, openEnd, openStart } = slice;
+  // Browsers may supply bare inline content or wrap it in paragraphs.
+  if (content.firstChild?.isInline) {
+    const parts = split(content);
+    return parts.length === 1
+      ? slice
+      : Slice.maxOpen(Fragment.fromArray(parts.map((part) => paragraph.create(null, part))));
+  }
+  const blocks = content.content.flatMap((node) =>
+    node.type === paragraph
+      ? split(node.content).map((part) => node.copy(Fragment.from(part)))
+      : node,
+  );
+  return blocks.length === content.childCount
+    ? slice
+    : new Slice(Fragment.fromArray(blocks), openStart, openEnd);
+}
+
 export function parseEditorMarkdown(source: string, hideHtml = false): JSONContent {
   const document = fromMarkdown(source, {
     extensions: [gfm(), frontmatter(['yaml'])],
@@ -309,7 +359,7 @@ export function parseEditorMarkdown(source: string, hideHtml = false): JSONConte
         case 'break':
           return [{ marks, type: 'hardBreak' }];
         case 'html':
-          return /^<br\s*\/?>$/i.test(node.value)
+          return htmlBreak.test(node.value)
             ? [{ marks, type: 'hardBreak' }]
             : hideHtml
               ? []
@@ -379,6 +429,9 @@ export function parseEditorMarkdown(source: string, hideHtml = false): JSONConte
       switch (node.type) {
         case 'definition':
         case 'html':
+          if (node.type === 'html' && htmlBreak.test(node.value)) {
+            return [paragraph([{ type: 'hardBreak' }])];
+          }
           return hideHtml ? [] : [raw(node, false, [], nested)];
         case 'paragraph': {
           const content = readInline(node.children);
@@ -474,7 +527,7 @@ const markTypes = { bold: 'strong', italic: 'emphasis', strike: 'delete' } as co
 const sameMark = (left: Mark, right: Mark | undefined) =>
   left.type === right?.type && JSON.stringify(left.attrs) === JSON.stringify(right.attrs);
 
-function formatInline(nodes: Array<JSONContent>): Array<PhrasingContent> {
+function formatInline(nodes: ReadonlyArray<JSONContent>, prose = false): Array<PhrasingContent> {
   const content: Array<PhrasingContent> = [];
   for (let index = 0; index < nodes.length;) {
     const node = nodes[index];
@@ -520,7 +573,17 @@ function formatInline(nodes: Array<JSONContent>): Array<PhrasingContent> {
         content.push({ type: 'text', value: node.text ?? '' });
         break;
       case 'hardBreak':
-        content.push({ type: 'break' });
+        // Markdown hard breaks need text on both sides. Headings, cells and
+        // breaks at paragraph boundaries need an explicit inline break.
+        content.push(
+          prose &&
+            index > 0 &&
+            nodes[index - 1].type !== 'hardBreak' &&
+            index + 1 < nodes.length &&
+            nodes[index + 1].type !== 'hardBreak'
+            ? { type: 'break' }
+            : { type: 'html', value: '<br>' },
+        );
         break;
       case 'image':
         content.push({
@@ -548,7 +611,10 @@ const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> => {
     previous = undefined;
     switch (node.type) {
       case 'paragraph':
-        return [{ children: formatInline(children(node)), type: 'paragraph' }];
+        return splitParagraph(children(node), (leaf) => leaf.type === 'hardBreak').map((part) => ({
+          children: formatInline(part, true),
+          type: 'paragraph',
+        }));
       case 'heading':
         return [
           {
@@ -606,9 +672,7 @@ const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> => {
             align: children(children(node)[0]).map((cell) => cell.attrs?.align ?? null),
             children: children(node).map((row) => ({
               children: children(row).map((cell) => ({
-                children: formatInline(children(children(cell)[0])).map((inline) =>
-                  inline.type === 'break' ? { type: 'html' as const, value: '<br>' } : inline,
-                ),
+                children: formatInline(children(children(cell)[0])),
                 type: 'tableCell',
               })),
               type: 'tableRow',
@@ -631,6 +695,9 @@ function printMarkdown(content: Root['children']): string {
     extensions: [gfmToMarkdown()],
     fences: true,
     handlers: {
+      // Unlike a backslash, these spaces don't become visible text when
+      // someone turns the line into an ATX heading in the source editor.
+      break: () => '  \n',
       list(node, parent, state, info) {
         const previous = state.options.bullet;
         state.options.bullet =

@@ -1,4 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, renameSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { renderReport } from '@nkzw/design/reports';
 import remdx from '@nkzw/vite-plugin-remdx';
 import { technicalReport } from '../examples/technical.js';
@@ -35,3 +36,19 @@ writeFileSync(
 <body><div id="app"></div><script>${deck.script}</script></body>
 </html>`,
 );
+
+// Build the same offline artifact an agent would deliver, using workspace dependencies.
+const project = mkdtempSync('dist/workspace-');
+try {
+  execFileSync(process.execPath, [
+    'design/scripts/cli.js',
+    'report',
+    '--new',
+    project,
+    'performance',
+  ]);
+  execFileSync(process.execPath, ['build.mjs'], { cwd: project });
+  renameSync(project + '/report.html', 'dist/workspace.html');
+} finally {
+  rmSync(project, { force: true, recursive: true });
+}

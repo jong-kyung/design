@@ -1,4 +1,4 @@
 interface:
   display_name: 'report'
   short_description: 'Explore tradeoffs with interactive Apollo reports'
-  default_prompt: 'Use $report to recommend an approach and let me change assumptions or explore the evidence to test it.'
+  default_prompt: 'Use $report to build a working React experiment in Apollo, let me challenge the recommendation and give me the resulting plan.'

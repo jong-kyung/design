@@ -2,12 +2,17 @@ import { MarkdownEditor } from '@nkzw/design-editor';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/ArrowCounterClockwise';
 import { ArrowLeftIcon } from '@phosphor-icons/react/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/ArrowRight';
+import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
+import { ChatCircleDotsIcon } from '@phosphor-icons/react/ChatCircleDots';
 import { CheckIcon } from '@phosphor-icons/react/Check';
 import { DeviceMobileIcon } from '@phosphor-icons/react/DeviceMobile';
+import { DotsThreeIcon } from '@phosphor-icons/react/DotsThree';
 import { GridFourIcon } from '@phosphor-icons/react/GridFour';
 import { KeyboardIcon } from '@phosphor-icons/react/Keyboard';
 import { ListChecksIcon } from '@phosphor-icons/react/ListChecks';
-import { StackSimpleIcon } from '@phosphor-icons/react/StackSimple';
+import { NotePencilIcon } from '@phosphor-icons/react/NotePencil';
+import { PlayIcon } from '@phosphor-icons/react/Play';
+import { StarIcon } from '@phosphor-icons/react/Star';
 import {
   useEffect,
   useLayoutEffect,
@@ -23,7 +28,7 @@ import {
   DropdownMenu,
   Popover,
   SegmentedControl,
-  Select,
+  Tooltip,
 } from './index.js';
 import { useMessages } from './locale.js';
 import { Markdown } from './Markdown.js';
@@ -36,15 +41,23 @@ import {
   type Entry,
 } from './mockup-model.js';
 import { useReviewStore } from './mockup-storage.js';
+import { MockupCanvas } from './MockupCanvas.js';
 import '#styles/layout';
 import '#styles/mockups';
 
-export type { MockupReview, MockupDecision, MockupOption } from './mockup-model.js';
+export type { MockupComment, MockupReview, MockupDecision, MockupOption } from './mockup-model.js';
 type Mode = 'preview' | 'overview' | 'together' | 'choices' | 'chosen';
 type View = { mode: Mode; screen: string; variant: string };
 type Row = ReturnType<typeof summarize>['rows'][number];
 type Option = Row['decision']['options'][number];
 export type MockupWorkspaceProps = {
+  appearance?: {
+    actions?: 'tint' | 'neutral';
+    flow?: 'toolbar' | 'sidebar';
+    marker?: 'bubble' | 'cursor';
+    recommendation?: 'star' | 'text';
+    selection?: 'gold' | 'green';
+  };
   /** Leave the host page’s URL and global keyboard shortcuts alone. */
   embedded?: boolean;
   endpoint?: string;
@@ -223,6 +236,7 @@ function useReviewKeys(
 }
 
 function Workspace({
+  appearance,
   embedded = false,
   endpoint,
   render,
@@ -232,6 +246,8 @@ function Workspace({
 }: MockupWorkspaceProps) {
   const m = useMessages();
   const shortcuts = [
+    { keys: 'Shift + click', label: m.commentShortcut },
+    { keys: '⌘ ↵', label: m.closeComment },
     { keys: '← →', label: m.browseOptions },
     { keys: '↑ ↓ / K J', label: m.switchDecision },
     { keys: 'Enter', label: m.focusedDesign },
@@ -261,7 +277,9 @@ function Workspace({
       decision.options[0]);
   const overview = view.mode === 'overview';
   const renderCombined = rows.length > 1 ? renderChoices : undefined;
-  const together = view.mode === 'together' && !!renderCombined;
+  const together = view.mode === 'together' && !!renderCombined && picked.length > 0;
+  const [armed, arm] = useState(false);
+  const [focusPin, focus] = useState<string>();
   const open = rows.filter((row) => !row.selected);
   const visibleRows = pendingOnly ? open : rows;
   const index = rows.indexOf(current);
@@ -286,6 +304,8 @@ function Workspace({
   function navigate(row: Row, item?: Option, mode: Mode = 'preview') {
     const selected = item ?? row.selected ?? row.decision.options[0];
     const value = { mode, screen: row.decision.id, variant: selected.id };
+    arm(false);
+    focus(undefined);
     setView(value);
     dialog('');
     if (mode !== 'overview') {
@@ -310,6 +330,8 @@ function Workspace({
       return;
     }
     const read = () => {
+      arm(false);
+      focus(undefined);
       setView(readView(review, embedded));
       dialog('');
       filter(false);
@@ -317,7 +339,7 @@ function Workspace({
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [embedded, review]);
-  useReviewKeys(root, embedded, !!panel || !!loading, (e, target) => {
+  useReviewKeys(root, embedded, !!panel || !!loading || armed, (e, target) => {
     const key = e.key.toLowerCase();
     const horizontal = key === 'arrowleft' || key === 'arrowright';
     const vertical = key === 'arrowup' || key === 'arrowdown' || key === 'j' || key === 'k';
@@ -394,7 +416,7 @@ function Workspace({
     const updated = { ...records };
     delete updated[row.key];
     const value = { ...row.entry, ...patch };
-    if (value.choice || value.note || value.revise) {
+    if (value.choice || value.note || value.revise || value.comments?.length) {
       updated[row.key] = value;
     }
     store.edit(updated);
@@ -408,7 +430,7 @@ function Workspace({
         className="mock-pick"
         icon={chosen ? <CheckIcon weight="bold" /> : undefined}
         onClick={() => change(row, { choice: chosen ? undefined : item.id, revise: false })}
-        tone={chosen ? 'success' : undefined}
+        tone={chosen ? undefined : 'success'}
       >
         {chosen ? m.chosen : m.choose}
       </Button>
@@ -434,6 +456,11 @@ function Workspace({
               prior.choice ??
               (prior.revise ? m.changesRequested : m.open)}
           </span>
+          {prior.comments?.map((pin) => (
+            <Markdown headingOffset={2} key={pin.id}>
+              {pin.text}
+            </Markdown>
+          ))}
           {prior.note && <Markdown headingOffset={2}>{prior.note}</Markdown>}
         </div>
       )}
@@ -446,13 +473,6 @@ function Workspace({
         toolbar={false}
         value={entry.note ?? ''}
       />
-      <Button
-        aria-pressed={!!entry.revise}
-        onClick={() => change(current, { choice: undefined, revise: !entry.revise })}
-        tone={entry.revise ? 'danger' : undefined}
-      >
-        {entry.revise ? m.withdraw : m.requestChanges}
-      </Button>
     </div>
   );
   const decisions = (
@@ -474,6 +494,27 @@ function Workspace({
               <strong>{row.decision.title}</strong>
               <Button onClick={() => navigate(row)}>{row.state}</Button>
             </div>
+            {row.entry.comments?.map((pin) => {
+              const item = row.decision.options.find((i) => i.id === pin.variant);
+              return (
+                <div className="nkzw-review-record" key={pin.id}>
+                  <Button
+                    disabled={!item || (!!pin.composition && !picked.length)}
+                    onClick={() => {
+                      navigate(row, item, pin.composition ? 'together' : 'preview');
+                      focus(pin.id);
+                      reset((n) => n + 1);
+                    }}
+                    variant="quiet"
+                  >
+                    {(pin.composition ? m.combinedPreview : (item?.name ?? pin.variant)) +
+                      ' · ' +
+                      pin.target}
+                  </Button>
+                  <Markdown headingOffset={2}>{pin.text}</Markdown>
+                </div>
+              );
+            })}
             {row.entry.note && <Markdown headingOffset={2}>{row.entry.note}</Markdown>}
           </div>
         ))}
@@ -500,10 +541,35 @@ function Workspace({
       </div>
     </Popover>
   );
-  const restart = () => reset((n) => n + 1);
+  const restart = () => {
+    focus(undefined);
+    reset((n) => n + 1);
+  };
+  const toggleLabel = together
+    ? m.backToReview
+    : chosen
+      ? m.choices
+      : overview
+        ? m.preview
+        : m.overview;
+  const flow = renderCombined && !together && (
+    <Button
+      aria-label={m.combinedPreview}
+      className="nkzw-review-flow"
+      data-complete={open.length === 0 || undefined}
+      disabled={!picked.length}
+      icon={<PlayIcon weight="fill" />}
+      onClick={() => navigate(current, option, 'together')}
+      title={m.combinedPreview}
+    >
+      <span>{m.combinedPreview}</span>
+    </Button>
+  );
   const toggle = (
     <Button
-      icon={overview || together ? undefined : <GridFourIcon />}
+      aria-label={toggleLabel}
+      className="nkzw-review-browse"
+      icon={overview || together ? <ArrowLeftIcon /> : <GridFourIcon />}
       onClick={() =>
         navigate(
           current,
@@ -512,22 +578,40 @@ function Workspace({
         )
       }
     >
-      {chosen ? m.choices : overview || together ? m.preview : m.overview}
+      <span>{toggleLabel}</span>
     </Button>
   );
-  function recommendation(row: Row, item?: Option) {
+  function badge(row: Row, item: Option) {
     const advice = row.data.recommendation;
-    if (!advice || (item && advice.option !== item.id)) {
+    const suggested = advice?.option === item.id;
+    const selected = row.selected === item;
+    if (!selected && !suggested) {
       return null;
     }
+    const label = selected ? (suggested ? m.chosenRecommendation : m.chosen) : m.recommended;
     return (
-      <p className="mock-recommendation">
-        <b>
-          {m.recommended}
-          {!item && ' · ' + advice.letter + ' · ' + advice.label}
-        </b>
-        {' — ' + advice.reason}
-      </p>
+      <Tooltip
+        content={label}
+        delay={150}
+        description={suggested ? advice.reason : undefined}
+        side="bottom"
+      >
+        <span
+          aria-label={label}
+          className="nkzw-review-badge"
+          data-choice={selected ? (appearance?.selection ?? 'gold') : undefined}
+        >
+          {suggested ? (
+            appearance?.recommendation === 'text' ? (
+              m.recommended
+            ) : (
+              <StarIcon size={13} weight="fill" />
+            )
+          ) : (
+            <CheckIcon size={13} weight="bold" />
+          )}
+        </span>
+      </Tooltip>
     );
   }
   function tile(row: Row, item: Option) {
@@ -553,7 +637,10 @@ function Workspace({
           />
         </div>
         <div className="mock-line">
-          <strong>{gallery ? row.decision.title : item.name}</strong>
+          <strong className="nkzw-review-option">
+            {gallery ? row.decision.title : item.name}
+            {!gallery && badge(row, item)}
+          </strong>
           {gallery ? (
             <Button onClick={() => navigate(row, item)}>{m.compare}</Button>
           ) : (
@@ -561,12 +648,11 @@ function Workspace({
           )}
         </div>
         {gallery ? <p>{item.name}</p> : item.description && <p>{item.description}</p>}
-        {!gallery && recommendation(row, item)}
       </div>
     );
   }
   return (
-    <div className="mock-host" data-nkzw="auto" ref={root}>
+    <div className="mock-host" data-actions={appearance?.actions} data-nkzw="auto" ref={root}>
       {(warning || problem) && (
         <div className="mock-error" role="alert">
           {warning && m[warning]}
@@ -606,7 +692,15 @@ function Workspace({
                 {row.decision.icon}
                 <span>
                   {row.decision.title}
-                  <small>{row.state}</small>
+                  <small>
+                    {row.state}
+                    {row.entry.comments?.length
+                      ? ' · ' +
+                        (row.entry.comments.length === 1
+                          ? m.oneComment
+                          : m.commentCount(String(row.entry.comments.length)))
+                      : ''}
+                  </small>
                 </span>
                 {row.selected && <CheckIcon size={16} weight="bold" />}
               </button>
@@ -619,17 +713,13 @@ function Workspace({
           >
             {m.reviewChoices}
           </Button>
-          {renderCombined && (
-            <Button
-              aria-pressed={together}
-              icon={<StackSimpleIcon />}
-              onClick={() => navigate(current, option, together ? 'preview' : 'together')}
-            >
-              {m.combinedPreview}
+          {appearance?.flow === 'sidebar' && flow}
+          <div className="mock-grow" />
+          {!together && !gallery && !overview && (
+            <Button icon={<NotePencilIcon />} onClick={() => dialog('notes')} variant="quiet">
+              {entry.note ? m.editNote : m.addNote}
             </Button>
           )}
-          <div className="mock-grow" />
-          {!together && !gallery && notes}
           <Button icon={<KeyboardIcon />} onClick={() => dialog('shortcuts')} variant="quiet">
             {m.keyboardShortcuts}
           </Button>
@@ -647,18 +737,19 @@ function Workspace({
             ) : together ? (
               <strong>{m.combinedPreview}</strong>
             ) : (
-              <Select
-                aria-label={m.decision}
-                onChange={(id) => navigate(rows.find((row) => row.decision.id === id) ?? current)}
-                value={decision.id}
-                variant="quiet"
-              >
-                {rows.map((row) => (
-                  <option key={row.key} value={row.decision.id}>
-                    {row.decision.title}
-                  </option>
-                ))}
-              </Select>
+              <div className="mock-mobile nkzw-review-jump">
+                <DropdownMenu
+                  items={rows.map((row) => ({ label: row.decision.title, value: row.decision.id }))}
+                  label={m.decision}
+                  onChange={(id) => navigate(rows.find((row) => row.decision.id === id) ?? current)}
+                  trigger={
+                    <Button icon={<CaretDownIcon />} iconPosition="end" variant="quiet">
+                      <span>{decision.title}</span>
+                    </Button>
+                  }
+                  value={decision.id}
+                />
+              </div>
             )}
             {!together && !gallery && !chosen && (
               <div className="mock-options">
@@ -683,7 +774,18 @@ function Workspace({
                         )
                       }
                       options={decision.options.map((item) => ({
-                        label: item.name,
+                        ariaLabel: item.name,
+                        label: (
+                          <span
+                            className="nkzw-review-option"
+                            data-reserve={
+                              current.data.recommendation?.option !== item.id || undefined
+                            }
+                          >
+                            {item.name}
+                            {badge(current, item)}
+                          </span>
+                        ),
                         value: item.id,
                       }))}
                       value={option.id}
@@ -714,6 +816,20 @@ function Workspace({
                   />
                 </>
               )}
+              {!overview && !gallery && (
+                <Tooltip content={m.commentShortcut} shortcut="Shift" side="bottom">
+                  <Button
+                    aria-label={m.comment}
+                    aria-pressed={armed}
+                    className="nkzw-review-comment-tool"
+                    icon={<ChatCircleDotsIcon weight={armed ? 'fill' : 'regular'} />}
+                    onClick={() => arm(!armed)}
+                  >
+                    <span>{m.comment}</span>
+                  </Button>
+                </Tooltip>
+              )}
+              {appearance?.flow === 'sidebar' ? <div className="mock-mobile">{flow}</div> : flow}
               {toggle}
               {decisions}
               <div className="mock-mobile">
@@ -721,8 +837,6 @@ function Workspace({
                   action={(id) => {
                     if (id === 'reset') {
                       restart();
-                    } else if (id === 'together') {
-                      navigate(current, option, 'together');
                     } else if (id === 'choices') {
                       navigate(current, option, 'choices');
                     } else {
@@ -734,12 +848,12 @@ function Workspace({
                     ...(!gallery && !chosen ? [{ label: m.reviewChoices, value: 'choices' }] : []),
                     { label: m.keyboardShortcuts, value: 'shortcuts' },
                     ...(!together && !gallery ? [{ label: m.notes, value: 'notes' }] : []),
-                    ...(renderCombined && !together
-                      ? [{ label: m.combinedPreview, value: 'together' }]
-                      : []),
                     ...(!overview && !gallery ? [{ label: m.resetPreview, value: 'reset' }] : []),
                   ]}
                   label={m.more}
+                  trigger={
+                    <Button aria-label={m.more} icon={<DotsThreeIcon weight="bold" />} iconOnly />
+                  }
                 />
               </div>
             </div>
@@ -797,12 +911,19 @@ function Workspace({
           ) : (
             <>
               <div className="mock-stage" data-narrow={compact}>
-                <div
-                  className="mock-canvas"
+                <MockupCanvas
+                  armed={armed}
+                  comments={entry.comments ?? []}
+                  composition={together ? choices : undefined}
+                  cursor={appearance?.marker === 'cursor'}
+                  disarm={() => arm(false)}
+                  focus={focusPin}
                   key={[current.key, option.id, together, generation].join('/')}
+                  onChange={(comments) => change(current, { comments })}
+                  variant={together ? choices[decision.id] : option.id}
                 >
                   {together ? renderCombined(choices) : preview(current, option, false)}
-                </div>
+                </MockupCanvas>
               </div>
               <div className="mock-footer">
                 {chosen ? (
@@ -843,9 +964,18 @@ function Workspace({
                       <strong>{decision.task}</strong>
                       {decision.options.length === 1 && <span>{option.name}</span>}
                       {option.description && <span>{option.description}</span>}
-                      {recommendation(current)}
                     </div>
                     <div className="mock-tools">
+                      <Button
+                        aria-pressed={!!entry.revise}
+                        className="nkzw-review-request"
+                        onClick={() =>
+                          change(current, { choice: undefined, revise: !entry.revise })
+                        }
+                        tone="danger"
+                      >
+                        {entry.revise ? m.withdraw : m.requestChanges}
+                      </Button>
                       {pick(current, option)}
                       {next ? (
                         <Button

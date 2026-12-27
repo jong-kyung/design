@@ -25,9 +25,12 @@ function mount(node: React.ReactNode) {
   };
 }
 
-function paste(text: string) {
+function paste(text: string, html?: string) {
   const data = new DataTransfer();
   data.setData('text/plain', text);
+  if (html) {
+    data.setData('text/html', html);
+  }
   const event = new ClipboardEvent('paste', {
     bubbles: true,
     cancelable: true,
@@ -35,6 +38,75 @@ function paste(text: string) {
   });
   document.activeElement!.dispatchEvent(event);
 }
+
+test.for([
+  'Hello<br><br>World',
+  '<p>Hello<br><br>World</p>',
+  '<span style="white-space: pre-wrap">Hello\n\nWorld</span>',
+  '<p>Hello</p><p>World</p>',
+])('document paste keeps paragraphs separate for %s', async (html, { onTestFinished }) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownEditor aria-label="Note" ref={ref} toolbar={false} />));
+  const input = page.getByRole('textbox', { name: 'Note' });
+  await input.click();
+  paste('Hello\n\nWorld', html);
+  expect(ref.current!.getMarkdown()).toBe('Hello\n\nWorld');
+  expect(input.element().querySelectorAll('p')).toHaveLength(2);
+  await key('z');
+  expect(ref.current!.getMarkdown()).toBe('');
+});
+
+test('paste keeps marks across blank lines and preserves literal backslashes', async ({
+  onTestFinished,
+}) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownEditor aria-label="Note" ref={ref} toolbar={false} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  paste('Hello\n\nWorld', '<strong>Hello<br><br>World</strong>');
+  expect(ref.current!.getMarkdown()).toBe('**Hello**\n\n**World**');
+  await key('a');
+  paste(
+    'x\\y\n\nLink',
+    String.raw`<p><code>x\y</code><br><br><a href="https://example.org">Link</a></p>`,
+  );
+  expect(ref.current!.getMarkdown()).toBe('`x\\y`\n\n[Link](https://example.org)');
+});
+
+test.for([
+  ['{Shift>}{Enter}{/Shift}', 'Hello  \nWorld'],
+  ['{Shift>}{Enter}{Enter}{/Shift}', 'Hello\n\nWorld'],
+])(
+  'document breaks stay clean when adding a heading to %j',
+  async ([keys, expected], { onTestFinished }) => {
+    const ref = createRef<MarkdownEditorHandle>();
+    onTestFinished(mount(<MarkdownEditor aria-label="Note" ref={ref} toolbar={false} />));
+    await page.getByRole('textbox', { name: 'Note' }).click();
+    await userEvent.keyboard('Hello' + keys + 'World');
+    const value = ref.current!.getMarkdown();
+    expect(value).toBe(expected);
+    onTestFinished(
+      mount(<MarkdownEditor aria-label="Edited" toolbar={false} value={'# ' + value} />),
+    );
+    const edited = page.getByRole('textbox', { name: 'Edited' });
+    await expect.element(edited).toBeVisible();
+    expect(edited.element().querySelector('h1')?.textContent).toBe('Hello');
+    expect(edited.element().querySelector('h1 + p')?.textContent).toBe('World');
+    expect(edited.element().querySelector('br')).toBeNull();
+  },
+);
+
+test('a trailing hard break survives reopening the document', async ({ onTestFinished }) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownEditor aria-label="Note" ref={ref} toolbar={false} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  await userEvent.keyboard('Hello{Shift>}{Enter}{/Shift}');
+  const value = ref.current!.getMarkdown();
+  onTestFinished(mount(<MarkdownEditor aria-label="Reopened" toolbar={false} value={value} />));
+  const reopened = page.getByRole('textbox', { name: 'Reopened' });
+  await expect.element(reopened).toBeVisible();
+  expect(reopened.element().textContent).toBe('Hello');
+  expect(reopened.element().querySelectorAll('br:not(.ProseMirror-trailingBreak)')).toHaveLength(1);
+});
 
 test.for([
   '* One\n* Two\n  * Child\n* Three',

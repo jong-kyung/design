@@ -25,7 +25,18 @@ export async function checkControls(page, slug) {
   const demo = page.locator('.demo');
   const props = page.locator('.properties');
   const chart = demo.locator('.nkzw-chart');
-  if (await chart.count()) {
+  if (slug === 'report-workspace') {
+    const rate = demo.getByRole('spinbutton', { name: 'Cache hit rate' });
+    await rate.press('ArrowRight');
+    await expect(rate).toHaveAttribute('aria-valuenow', '61');
+    await demo.getByRole('button', { name: 'Reset' }).click();
+    await expect(rate).toHaveAttribute('aria-valuenow', '60');
+    const url = page.url();
+    const evidence = demo.getByRole('link', { name: 'Evidence' });
+    await evidence.click();
+    await expect(evidence).toHaveAttribute('aria-current', 'location');
+    await expect(page).toHaveURL(url);
+  } else if (await chart.count()) {
     await expect(chart.locator('details,table,a[download]')).toHaveCount(0);
     await expect(page.locator('.gallery .nkzw-disclosure')).toHaveCount(0);
     await expect(page.locator('.reference dt').getByText('showData')).toHaveCount(0);

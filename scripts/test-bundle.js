@@ -165,6 +165,9 @@ for (const sample of [block, button, themed]) {
 assert.ok(!button.modules.some((file) => /charts\.js|CodeBlock\.js|@pierre/.test(file)));
 const shimmer = await measure('@nkzw/design', 'Shimmer');
 assert.match(shimmer.css, /nkzw-shimmer/);
+const textShimmer = await measure('@nkzw/design/text-shimmer', 'TextShimmer');
+assert.match(textShimmer.css, /nkzw-text-shimmer/);
+assert.doesNotMatch(textShimmer.css, /font-face|nkzw-dialog|nkzw-input/);
 const holo = await measure('@nkzw/design', 'Holo');
 assert.match(holo.css, /nkzw-holo/);
 const standaloneHolo = await measure('@nkzw/design/holo', 'Holo');

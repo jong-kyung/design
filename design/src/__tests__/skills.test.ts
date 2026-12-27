@@ -206,6 +206,7 @@ test('installed skills can find their guides and generate a portable interactive
     'design/writing.md',
     'report/SKILL.md',
     'report/references/html.md',
+    'report/references/react.md',
     'report/references/live.md',
     'report/references/interactions.md',
     'mockup/SKILL.md',
@@ -266,4 +267,30 @@ test('setup prints the same plan with website flags and skips interactive questi
   }
   expect(existing.prompt).not.toContain('vp create fate');
   expect(attributes).toBe('data-nkzw="auto" data-nkzw-accent="blue" data-nkzw-shape="default"');
+});
+
+test('scaffolds editable React reports from the CLI and the installed skill', async ({
+  cli: { home, invoke, run, setup },
+}) => {
+  const project = join(home, 'my report');
+  const empty = join(home, 'custom');
+  await run('report', '--new', empty);
+  expect(readFileSync(join(empty, 'Report.tsx'), 'utf8')).toBe(
+    readFileSync('design/skills/report/assets/react/Report.tsx', 'utf8'),
+  );
+  expect(existsSync(join(empty, 'performance'))).toBe(false);
+  expect(existsSync(join(empty, 'streaming'))).toBe(false);
+  await run('report', '--new', project, 'performance');
+  expect(existsSync(join(project, 'streaming/usePlayback.ts'))).toBe(true);
+  await expect(run('report', '--new', project, 'budget')).rejects.toMatchObject({ code: 1 });
+  expect(readFileSync(join(project, 'Report.tsx'), 'utf8')).toContain('mode="replay"');
+  await setup('--agent', 'codex');
+  const create = join(home, 'custom codex/skills/report/scripts/create.mjs');
+  const folder = join(home, 'plan');
+  await invoke(create, folder, 'planning');
+  expect(readFileSync(join(folder, 'Report.tsx'), 'utf8')).toBe(
+    readFileSync('design/skills/report/assets/planning.tsx', 'utf8'),
+  );
+  expect(existsSync(join(folder, 'build.mjs'))).toBe(true);
+  expect(existsSync(join(folder, 'performance'))).toBe(false);
 });

@@ -81,12 +81,6 @@
     max-width: 100%;
     overflow: auto;
   }
-  .portReview .mock-toolbar > .nkzw-select {
-    max-width: calc(100% - 156px);
-  }
-  .portReview .mock-toolbar > .nkzw-select select {
-    font-size: 13px;
-  }
 }
 
 .portPlayer .nkzw-direct-track .portScene img {

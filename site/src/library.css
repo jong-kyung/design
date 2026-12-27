@@ -703,6 +703,38 @@ body {
   }
 }
 
+.gallery[data-gallery='TextShimmer'] .variant {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.preview[data-demo='TextShimmer'] > .nkzw-stack {
+  align-items: center;
+}
+.preview[data-demo='TextShimmer'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 640;
+  letter-spacing: -0.047em;
+  line-height: 1.24;
+  width: 100%;
+  min-width: 0;
+}
+.preview[data-demo='TextShimmer'] .nkzw-row {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.45;
+  color: var(--nkzw-muted);
+  justify-content: center;
+}
+.demo[data-demo='TextShimmer'] {
+  min-height: 160px;
+  max-width: 400px;
+}
 .preview[data-demo='Holo'] {
   container-type: inline-size;
   font-size: clamp(32px, 5vw, 60px);
@@ -1174,4 +1206,15 @@ body {
 .preview[data-demo='Search'] .nkzw-empty {
   flex: 1;
   align-content: center;
+}
+.gallery[data-gallery='ReportWorkspace'] .variant {
+  flex-basis: 100%;
+}
+[data-demo='ReportWorkspace'] {
+  width: 100%;
+  min-width: 0;
+}
+[data-demo='ReportWorkspace'] .nkzw-report-workspace {
+  border-radius: var(--nkzw-panel-radius);
+  border: 1px solid var(--nkzw-border);
 }

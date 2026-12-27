@@ -687,6 +687,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Highlight related entries and pin a sample from another control.',
     ],
   ],
+
   Markdown: [
     ['children', 'string', 'Markdown source with tables, task lists, footnotes and fenced code.'],
     [
@@ -822,8 +823,8 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     fieldVariant,
     ...input,
   ],
-
   Page: [['width', 'wide | standard | reading', 'Caps content at 1120, 896 or 672 px.']],
+
   PageHeader: [
     ['title', 'string', 'Page or section name.'],
     ['as', 'h1 | h2 | h3', 'Heading level in the page hierarchy.'],
@@ -915,6 +916,22 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ...chart,
     ['items', 'readonly { label, value }[]', 'Compare numeric values against zero.'],
     ['descending', 'boolean', 'Rank larger values first.'],
+  ],
+  ReportWorkspace: [
+    ['title', 'string', 'Name the report and its section navigation.'],
+    [
+      'sections',
+      'readonly ReportSection[]',
+      'Give each section a stable id, link label and React content. Add a title and description for the reading view.',
+    ],
+    [
+      'layout',
+      'rail | column | split',
+      'Default to a sticky section rail. Narrow screens place links above the report.',
+    ],
+    ['onReset', '() => void', 'Restore the initial experiment and evidence together.'],
+    ['embedded', 'boolean', 'Scroll within a bounded host without changing its URL.'],
+    ['navigationLabel', 'string', 'Name the section links separately from the report.'],
   ],
   ScatterPlot: [
     ...chart,
@@ -1175,6 +1192,31 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     fieldVariant,
     ['type', 'string', 'Native input type.'],
     ...input,
+  ],
+  TextShimmer: [
+    ['children', 'string · required', 'Readable text that keeps its place while the light moves.'],
+    [
+      'variant',
+      'silver | pearl | pulse',
+      'Silver sweeps across the text by default. Pearl adds color and Pulse varies the brightness of the whole label.',
+    ],
+    [
+      'duration',
+      'number',
+      'Cycle length in milliseconds. Silver uses 2100, Pearl 2400 and Pulse 2000.',
+    ],
+    [
+      'intensity',
+      'number',
+      'Highlight strength from 0 to 100. Silver starts at 85, Pearl at 70 and Pulse at 80.',
+    ],
+    ['paused', 'boolean', 'Freeze the reflection in place and resume from the same point.'],
+    ['loading', 'boolean', 'Defaults to true. Set to false to restore the surrounding text color.'],
+    [
+      'style, className',
+      'CSSProperties, string',
+      'Inherits the surrounding type. The size control sets fontSize.',
+    ],
   ],
   Toolbar: [
     ['label', 'string', 'Accessible name for the group.'],

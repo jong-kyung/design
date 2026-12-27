@@ -30,10 +30,12 @@
     "./dist/remdx.js",
     "./dist/CodeBlock.js",
     "./dist/Markdown.js",
+    "./dist/ReportWorkspace.js",
     "./dist/mockups.js",
     "./dist/charts.js",
     "**/*.css",
     "./dist/HoloEntry.js",
+    "./dist/TextShimmerEntry.js",
     "./dist/layout.js",
     "./dist/site.js",
     "./dist/cards.js",
@@ -90,6 +92,10 @@
       "types": "./dist/setup.d.ts",
       "default": "./dist/setup.js"
     },
+    "./report-workspace": {
+      "types": "./dist/ReportWorkspace.d.ts",
+      "default": "./dist/ReportWorkspace.js"
+    },
     "./reports": {
       "types": "./dist/reports.d.ts",
       "default": "./dist/reports.js"
@@ -125,6 +131,10 @@
     "./apollo.css": {
       "types": "./dist/styles.d.ts",
       "default": "./dist/apollo.css"
+    },
+    "./text-shimmer": {
+      "types": "./dist/TextShimmerEntry.d.ts",
+      "default": "./dist/TextShimmerEntry.js"
     },
     "./holo": {
       "types": "./dist/HoloEntry.d.ts",

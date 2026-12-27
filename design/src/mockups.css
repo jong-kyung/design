@@ -37,14 +37,6 @@
 .mock-side-title {
   justify-content: space-between;
 }
-.mock-host .nkzw-button.mock-pick:not([aria-pressed='true']) {
-  color: var(--nkzw-accent);
-  background: var(--nkzw-selected);
-  border-color: transparent;
-}
-.mock-host .nkzw-button.mock-pick:hover {
-  box-shadow: inset 0 0 0 1px currentColor;
-}
 .mock-shell {
   display: flex;
   flex: 1;
@@ -119,7 +111,7 @@
   color: inherit;
 }
 .mock-side nav button svg:last-child {
-  color: var(--nkzw-success);
+  color: var(--nkzw-accent);
 }
 .mock-grow {
   flex: 1;
@@ -161,15 +153,6 @@
   gap: var(--nkzw-space-16);
   justify-content: space-between;
 }
-.mock-toolbar > .nkzw-select select {
-  font-size: 15px;
-  font-weight: 620;
-  letter-spacing: -0.03em;
-  padding-left: 0;
-}
-.mock-toolbar > .nkzw-select {
-  margin-right: auto;
-}
 .mock-toolbar > .mock-options {
   margin-right: auto;
 }
@@ -177,7 +160,7 @@
   font-size: 18px;
   letter-spacing: -0.035em;
 }
-.mock-tools .nkzw-button[aria-pressed='true']:not(.mock-pick) {
+.mock-tools .nkzw-button[aria-pressed='true']:not(.mock-pick, .nkzw-review-request) {
   color: var(--nkzw-accent);
   background: var(--nkzw-selected);
 }
@@ -190,6 +173,7 @@
   padding-inline: 20px;
 }
 .mock-canvas {
+  height: 100%;
   width: 100%;
   min-width: 0;
   border-radius: var(--nkzw-panel-radius);
@@ -200,7 +184,7 @@
   overflow: hidden;
   isolation: isolate;
 }
-.mock-stage[data-narrow='true'] .mock-canvas {
+.mock-stage[data-narrow='true'] .nkzw-review-frame {
   width: 390px;
 }
 .mock-footer {
@@ -212,16 +196,6 @@
   display: grid;
   gap: var(--nkzw-space-tight);
   font-size: 13px;
-}
-.mock-recommendation {
-  margin: 0;
-  color: var(--nkzw-muted);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.mock-recommendation b {
-  color: var(--nkzw-accent);
-  font-weight: 580;
 }
 .mock-caption strong {
   font-weight: 580;
@@ -270,8 +244,8 @@
   min-width: 0;
 }
 .mock-tile[data-picked='true'] {
-  border-color: var(--nkzw-success);
-  box-shadow: 0 0 0 1px var(--nkzw-success);
+  border-color: var(--nkzw-accent);
+  box-shadow: 0 0 0 1px var(--nkzw-accent);
 }
 .mock-tile > .mock-line {
   gap: var(--nkzw-space-4);
@@ -365,13 +339,9 @@
 }
 .mock-side nav button,
 .mock-side nav span,
-.mock-side-title strong,
-.mock-toolbar > .nkzw-select {
+.mock-side-title strong {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.mock-toolbar > .nkzw-select select {
-  max-width: 100%;
 }
 .mock-toolbar {
   flex-wrap: wrap;
@@ -448,7 +418,7 @@
     grid-row: 2;
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: max-content;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     justify-content: safe center;
   }
@@ -468,12 +438,6 @@
     > .nkzw-button:is([aria-label='Reset preview'], [aria-label='Narrow preview']) {
     display: none;
   }
-  .mock-toolbar > .nkzw-select {
-    max-width: 100%;
-  }
-  .mock-toolbar > .nkzw-select select {
-    text-overflow: ellipsis;
-  }
   .mock-footer .mock-wrap {
     max-height: 108px;
     overflow: auto;
@@ -487,15 +451,266 @@
     width: 100%;
   }
   .mock-footer .mock-tools .nkzw-button {
-    flex: 1;
-  }
-  .mock-toolbar > .nkzw-select select {
-    font-size: 14px;
+    flex: auto;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 12px;
   }
   .mock-toolbar > .mock-tools {
     gap: var(--nkzw-space-4);
   }
-  .mock-toolbar > .mock-tools > .nkzw-button[data-icon] .nkzw-button-icon {
+}
+
+.mock-toolbar .mock-tools {
+  margin-inline-start: auto;
+}
+.mock-toolbar .nkzw-review-flow[data-complete],
+.mock-host .mock-pick[aria-pressed='true'] {
+  color: var(--nkzw-accent);
+  background: var(--nkzw-selected);
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+.mock-host:not([data-actions='neutral'])
+  :is(.mock-pick, .nkzw-review-request)[aria-pressed='false'] {
+  background: color-mix(in srgb, currentColor 8%, var(--nkzw-surface));
+}
+.mock-host :is(.mock-pick, .nkzw-review-request):hover {
+  border-color: color-mix(in srgb, currentColor 54%, transparent);
+}
+.mock-host .nkzw-review-request[aria-pressed='true'] {
+  border-color: currentColor;
+}
+.mock-options .nkzw-segments {
+  justify-self: safe center;
+}
+.mock-options label {
+  min-height: 32px;
+}
+.nkzw-review-jump {
+  min-width: 0;
+}
+.nkzw-review-jump button {
+  max-width: 100%;
+  padding-inline: 0;
+}
+.nkzw-review-jump button > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nkzw-review-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nkzw-space-icon);
+}
+.nkzw-review-option[data-reserve]:not(:has(.nkzw-review-badge)) {
+  padding-inline: calc((21px + var(--nkzw-space-icon)) / 2);
+}
+.nkzw-review-badge {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--nkzw-accent);
+  background: var(--nkzw-selected);
+  border-radius: var(--nkzw-radius);
+  font-size: 12px;
+  padding: 4px;
+  line-height: 13px;
+}
+.nkzw-review-badge[data-choice='gold'] {
+  background: light-dark(#ffedb4, #554016);
+  color: light-dark(#935600, #ffdc80);
+  box-shadow: inset 0 0 0 1px light-dark(#d58c1938, #efb23945);
+}
+.nkzw-review-badge[data-choice='green'] {
+  color: var(--nkzw-success);
+  background: color-mix(in srgb, currentColor 12%, var(--nkzw-surface));
+}
+.nkzw-review-record {
+  padding: var(--nkzw-space-8);
+  background: var(--nkzw-canvas);
+  border-radius: var(--nkzw-radius);
+  margin-top: var(--nkzw-space-8);
+}
+.nkzw-review-record .nkzw-button {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: start;
+}
+.nkzw-review-frame {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+.nkzw-review-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  container-type: size;
+  --nkzw-pin: light-dark(#7450d5, #b49bff);
+}
+.nkzw-review-layer[data-cursor] {
+  --nkzw-pin: var(--nkzw-accent);
+}
+.nkzw-review-aim:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  cursor: none;
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+.nkzw-review-aim > div,
+.nkzw-review-aim > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.nkzw-review-aim > div {
+  opacity: 0;
+  outline: 2px solid var(--nkzw-accent);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--nkzw-accent) 7%, transparent);
+}
+.nkzw-review-aim:not(:hover) > span {
+  display: none;
+}
+.nkzw-review-pin:not([hidden]) {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  translate: -7px -33px;
+  transform-origin: 7px 33px;
+  transform: scale(var(--nkzw-flip-x, 1), var(--nkzw-flip-y, 1));
+  pointer-events: auto;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+[data-cursor] .nkzw-review-pin:not([hidden]) {
+  translate: -7px -6px;
+  transform-origin: 7px 6px;
+}
+.nkzw-review-aim > span svg {
+  translate: -2px -28px;
+}
+[data-cursor] .nkzw-review-aim > span svg {
+  translate: -2px -2px;
+}
+:is(.nkzw-review-pin, .nkzw-review-aim) svg {
+  color: var(--nkzw-pin);
+  filter: drop-shadow(0 1px 2px #091f4b50) drop-shadow(0 4px 8px #091d4d30);
+  transform-origin: 2px 28px;
+}
+[data-cursor] .nkzw-review-pin svg {
+  transform-origin: 2px 2px;
+}
+.nkzw-review-comment {
+  position: absolute;
+  pointer-events: auto;
+  width: min(288px, 100% - 16px);
+  padding: var(--nkzw-space-12);
+  background: var(--nkzw-surface);
+  border-radius: var(--nkzw-panel-radius);
+  box-shadow:
+    0 0 0 1px var(--nkzw-review-edge),
+    0 4px 16px #1b163117,
+    0 18px 40px -10px #18153342;
+  --nkzw-editor-padding: 0;
+  --nkzw-editor-size: 15px;
+  --nkzw-comment-leading: 1.4;
+  font-size: var(--nkzw-editor-size);
+  line-height: var(--nkzw-comment-leading);
+}
+.nkzw-review-comment .nkzw-markdown-editor > div:has(> .nkzw-markdown-content) {
+  flex: auto;
+  min-height: 1lh;
+  max-height: min(260px, 100cqh - 86px);
+  overscroll-behavior: contain;
+}
+.nkzw-review-comment .nkzw-markdown-content {
+  line-height: var(--nkzw-comment-leading);
+  min-height: 1lh;
+}
+@media (pointer: coarse) {
+  .nkzw-review-comment {
+    --nkzw-editor-size: 16px;
+  }
+  .nkzw-review-aim > span {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nkzw-review-pin svg {
+    transition: scale var(--nkzw-duration-fast) var(--nkzw-ease);
+  }
+  .nkzw-review-pin:is(:hover, [aria-expanded='true']) svg {
+    scale: 1.1;
+  }
+  .nkzw-review-comment {
+    animation: nkzw-comment-in var(--nkzw-duration-normal) var(--nkzw-ease-out);
+  }
+}
+@keyframes nkzw-comment-in {
+  from {
+    transform: scale(0.88, 0.94);
+    opacity: 0.7;
+  }
+}
+@container mock (width<1150px) {
+  .mock-toolbar .nkzw-review-comment-tool > span:not(.nkzw-button-icon) {
+    display: none;
+  }
+  .mock-toolbar .nkzw-review-comment-tool {
+    padding-inline: 7px;
+  }
+}
+@container mock (width<1000px) or (1040px <= width < 1220px) {
+  .mock-toolbar .nkzw-review-browse > span:not(.nkzw-button-icon) {
+    display: none;
+  }
+  .mock-toolbar .nkzw-review-browse {
+    padding-inline: 7px;
+  }
+  .mock-toolbar .mock-tools {
+    gap: var(--nkzw-space-4);
+  }
+}
+@container mock (width<560px) {
+  .mock-toolbar {
+    gap: var(--nkzw-space-8);
+  }
+  .mock-toolbar .mock-tools button {
+    min-width: 32px;
+    padding-inline: 6px;
+  }
+  .mock-toolbar .nkzw-review-flow {
+    gap: var(--nkzw-space-4);
+    font-size: 12px;
+  }
+  .mock-options .nkzw-button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .mock-footer .mock-tools {
+    gap: var(--nkzw-space-4);
+  }
+  .mock-caption {
+    text-align: center;
+  }
+}
+@container mock (width<360px) {
+  .mock-toolbar .nkzw-review-flow > span:not(.nkzw-button-icon) {
+    display: none;
+  }
+  .mock-footer .mock-tools .nkzw-button {
+    padding-inline: 4px;
   }
 }

@@ -19,6 +19,19 @@ When a useful action exists, offer it beside the message. “Search all folders�
 
 Cut redundant labels, branding and asides. Check the edges for filler like “Sample data”, “Try it” or “Saved locally”.
 
+## Write it the way you would explain it
+
+Imagine the reader is sitting next to you. What did you notice? What would you change? Say that first, using their words for the task. Keep the reasoning that helps them decide. Leave the instructions you followed out of the interface.
+
+| Instead of                        | Try                                                                   |
+| --------------------------------- | --------------------------------------------------------------------- |
+| Evaluate the discovery experience | Which folder contains the file you want?                              |
+| Option B improves scannability    | With the folder beside each result, you can tell the two files apart. |
+| Explore the performance tradeoff  | Try the search with 10,000 files.                                     |
+| The optimized approach wins       | The index saves 80 ms per search, but adds two seconds to startup.    |
+
+Use the actual measurement, and say when a number comes from a model. If you don't have evidence, explain what you expect and how to test it. Skip the question or instruction when the control already makes the task obvious.
+
 ## Show what changes
 
 Carry one example through the explanation. For a mockup, name the visible difference and tie your recommendation to the task. “Keep the folder path visible so you can tell two files named `index.ts` apart.”
@@ -33,4 +46,4 @@ Express effort only in lines of code, complexity and risk. Give a range when the
 
 ## Check the result
 
-Follow the example from the beginning. Run commands, check links and try the states you describe. Cut explanations that repeat the controls or code.
+Follow the example from the beginning. Run commands, check links and try the states you describe. Read the rendered headings, controls and recommendation together. Cut repeats, generic praise and sentences that could describe any project. Check that the words still make sense after changing a setting or choosing a different option.

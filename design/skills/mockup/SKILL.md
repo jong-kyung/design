@@ -3,7 +3,7 @@ name: mockup
 description: Build an interactive design review with @nkzw/design, letter the alternatives and recommend one per decision. Use for mockups, component variants and follow-ups like “choices made” to implement the reviewer’s picks.
 ---
 
-Follow the [shared design defaults](../design/SKILL.md) and [writing guide](../design/writing.md). Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
+Follow the [shared design defaults](../design/SKILL.md). Read the [writing guide](../design/writing.md) before drafting any copy, including sample content. Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
 
 ## Label and recommend
 
@@ -17,7 +17,7 @@ Check the installed workspace before building. If it lacks `recommendation`, pre
 
 **Choose** saves a decision in the review. When the reviewer says “choices made”, “I made my picks” or “done” in response to the review, read the results and implement the approved choices locally. Do not ask for confirmation or require the word “implement”. If they ask only for a summary, another mockup or a pause, follow that instruction instead.
 
-Read the matching `<name>.decisions.json` beside the review HTML first, even after the server stops. For other reviews, use the supplied export or the host’s decision store. Match the review ID, decision IDs, revisions and option IDs against the source. Read all notes and prior revisions in `records`. Preserve the reviewer’s wording and leave the file untouched.
+Read the matching `<name>.decisions.json` beside the review HTML first, even after the server stops. For other reviews, use the supplied export or the host’s decision store. Match the review ID, decision IDs, revisions and option IDs against the source. Read all notes, inline `comments` and prior revisions in `records`. Match each comment to its own `variant`, even when the reviewer chose another option. Use the comment’s stable `id` to track edits. Locate the detail by its `anchor` or element path and coordinates. Refer to it by variant and target when talking to the reviewer. A `composition` records the options shown together. Comments alone never approve a design. Preserve the reviewer’s wording and leave the file untouched.
 
 - Apply each current `status: "chosen"` decision with its notes, verify the result and share it for review.
 - Leave open or outdated decisions unresolved. Treat change requests as feedback to revise the mockup. Never infer approval from a preview, recommendation or previous revision.
@@ -92,8 +92,12 @@ Press `?` for shortcuts. Arrows move between options and decisions, Enter opens 
 
 Replace `Results` with the real preview. Use `decision` to select the task and `thumbnail` to skip global handlers and effects in Overview. A preview or default option never counts as approval.
 
-Offer **Combined preview** only when several decisions form a distinct flow the reviewer can try end to end. For example, let them browse a collection, open details and save an item using their chosen layouts. Pass `renderChoices` for that flow. Omit it when the regular preview already shows the combination or the decisions are unrelated.
+Offer **Preview flow** only when several decisions form a distinct flow the reviewer can try end to end. For example, let them browse a collection, open details and save an item using their chosen layouts. Pass `renderChoices` for that flow. The button enables after the first choice and turns blue when all decisions are made. Unresolved decisions use their first option for the preview only. Omit it when the regular preview already shows the combination or the decisions are unrelated.
+
+Keep the workspace’s comment controls. Reviewers can hold Shift and click, or tap Comment and then a detail. Comments save as you type. Click outside to close, click the text to edit or open the bubble menu to delete. For content that reorders, put a unique, stable `data-nkzw-anchor` on each target. Save the review with the CLI from the same package version so it understands inline comments.
 
 Use stable IDs containing letters, digits, hyphens or underscores. Change only the affected `revision` when the task or design changes. Preserve earlier notes. Save silently. Provide export on failure.
 
-Check the letters and recommendation in Overview and Preview. Choose a different option, add a note and reload. Verify the choice survives, untouched items remain open and exported decisions match the review. Verify an updated revision reopens only its own decision and a blocked save still allows export.
+Read the rendered tasks, option names and reasons together. Use the reader’s words. Replace generic questions like “Which experience is best?” with a task like “Find the file in the mobile app.” Cut descriptions that repeat the option names.
+
+Check the letters and recommendation in Overview and Preview. Pin a comment, choose a different option, add a note and reload. Check that the pin stays with the original variant. Verify the choice survives, untouched items remain open and exported decisions match the review. Verify an updated revision reopens only its own decision and a blocked save still allows export.

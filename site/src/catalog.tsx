@@ -32,6 +32,8 @@ import {
   Switch,
   Textarea,
   TextField,
+  TextShimmer,
+  textShimmerDefaults,
   Tooltip,
   Typeahead,
   gaps,
@@ -56,6 +58,7 @@ import { CursorClickIcon } from '@phosphor-icons/react/CursorClick';
 import { FloppyDiskIcon } from '@phosphor-icons/react/FloppyDisk';
 import { FolderIcon } from '@phosphor-icons/react/Folder';
 import { GearIcon } from '@phosphor-icons/react/Gear';
+import { GitDiffIcon } from '@phosphor-icons/react/GitDiff';
 import { ImagesIcon } from '@phosphor-icons/react/Images';
 import { LayoutIcon } from '@phosphor-icons/react/Layout';
 import { ListChecksIcon } from '@phosphor-icons/react/ListChecks';
@@ -72,6 +75,7 @@ import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { profile } from '../examples/avatar.js';
 import { Loading } from '../examples/Loading.js';
 import { additions } from './additions.js';
+import { label } from './componentInfo.js';
 import { data, Tags } from './demos/Tags.js';
 import { example, pick, scrub, type ComponentName } from './example.js';
 import { ChoiceStrip, MenuChoice } from './Gallery.js';
@@ -611,6 +615,7 @@ const examples = [
       additions.Header,
       additions.PageHeader,
       additions.Footer,
+      additions.ReportWorkspace,
     ],
     title: 'Layout',
   },
@@ -1445,6 +1450,43 @@ const examples = [
           ['Pearl', { example: 'card', variant: 'pearl' }],
           ['Pulse', { example: 'form', variant: 'pulse' }],
         ],
+      ),
+      example(
+        'TextShimmer',
+        {
+          children: 'Thinking',
+          duration: scrub(textShimmerDefaults.silver.duration, {
+            max: 6000,
+            min: 1000,
+            pixelsPerStep: 3,
+            step: 100,
+            unit: ' ms',
+          }),
+          intensity: scrub(textShimmerDefaults.silver.intensity, {
+            max: 100,
+            min: 0,
+            pixelsPerStep: 4,
+            step: 5,
+            unit: '%',
+          }),
+          loading: true,
+          paused: false,
+          size: scrub(48, { max: 72, min: 14, pixelsPerStep: 2, unit: ' px' }),
+          variant: pick(...shimmerVariants),
+        },
+        ({ size, ...props }) => <TextShimmer {...props} style={{ fontSize: size }} />,
+        shimmerVariants.map((variant) => [
+          label(variant),
+          () => (
+            <div className="nkzw-stack" data-nkzw-gap="24">
+              <TextShimmer variant={variant}>Thinking</TextShimmer>
+              <span className="nkzw-row">
+                <GitDiffIcon aria-hidden size={17} />
+                <TextShimmer variant={variant}>Reviewing 12 changed files</TextShimmer>
+              </span>
+            </div>
+          ),
+        ]),
       ),
       additions.GenerativeMark,
     ],

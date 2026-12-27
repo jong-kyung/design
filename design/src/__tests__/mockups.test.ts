@@ -99,3 +99,39 @@ test('letters continue past Z without changing the saved option ID', () => {
   );
   expect(rows[0].data).toMatchObject({ choice: 'item-26', letter: 'AA' });
 });
+
+test('pinned feedback stays with the viewed variant through voting, export and revision', () => {
+  const pin = {
+    height: 640,
+    id: 'note',
+    path: [1, 0],
+    target: 'cover',
+    text: '**Move** this',
+    u: 0.25,
+    v: 0.5,
+    variant: 'grid',
+    width: 320,
+    x: 80,
+    y: 48,
+  };
+  const notes = { 'list/first': { comments: [pin] } };
+  const { exportData, summary } = summarize(review, notes);
+  expect(exportData.decisions[0].status).toBe('open');
+  expect(summary).toContain('A · Grid · cover (80, 48 / 320 × 640) — **Move** this');
+  const next = summarize(review, { 'list/first': { ...notes['list/first'], choice: 'rows' } });
+  expect(next.exportData.decisions[0]).toMatchObject({ choice: 'rows', comments: [pin] });
+  const changed = { ...review, decisions: [{ ...list, revision: 'second' }] };
+  const updated = summarize(changed, readExport(changed, next.exportData));
+  expect(updated.rows[0].prior?.comments).toEqual([pin]);
+  expect(updated.rows[0].data.comments).toEqual([]);
+  for (const bad of [
+    [pin, pin],
+    [{ ...pin, x: 321 }],
+    [{ ...pin, path: ['bad'] }],
+    [{ ...pin, composition: { list: 1 } }],
+  ]) {
+    expect(() =>
+      readExport(review, { ...exportData, records: { 'list/first': { comments: bad } } }),
+    ).toThrow();
+  }
+});

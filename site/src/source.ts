@@ -38,6 +38,7 @@ const optional: Partial<Record<ExampleName, string>> = {
   LinkedExploration: '@nkzw/design/linked-exploration',
   Markdown: '@nkzw/design/markdown',
   Path: '@nkzw/design/path',
+  ReportWorkspace: '@nkzw/design/report-workspace',
   Scrubber: '@nkzw/design/scrubber',
   SelectiveUndo: '@nkzw/design/selective-undo',
   SharedFraming: '@nkzw/design/shared-framing',
@@ -460,6 +461,15 @@ export function source(
         );
       case 'Holo':
         return element(attrs('variant', 'mode'), text(children));
+      case 'TextShimmer':
+        return element(
+          [
+            ...attrs('variant', 'duration', 'intensity', 'paused'),
+            ...(!values.loading ? ['loading={false}'] : []),
+            'style={{ fontSize: ' + values.size + ' }}',
+          ],
+          text(children),
+        );
       case 'Shimmer': {
         if (values.example === 'custom') {
           components.push('Disclosure');

@@ -38,6 +38,7 @@ import { Demo as PopoverDemo } from './demos/Popover.js';
 import { Demo as ProgressDemo } from './demos/Progress.js';
 import { Demo as RadioGroupDemo } from './demos/RadioGroup.js';
 import { Demo as RankedBarsDemo } from './demos/RankedBars.js';
+import { Demo as ReportWorkspaceDemo } from './demos/ReportWorkspace.js';
 import { Demo as ScatterPlotDemo } from './demos/ScatterPlot.js';
 import { Demo as ScrubberDemo } from './demos/Scrubber.js';
 import { Demo as SearchDemo } from './demos/Search.js';
@@ -87,6 +88,7 @@ export const additions = {
     ],
     { minWidth: 128, previewWidth: 320 },
   ),
+
   AnimatedNumber: example(
     'AnimatedNumber',
     { duration: pick('auto', 0, 160, 320, 640), variant: pick('count', 'slide', 'fade') },
@@ -142,7 +144,6 @@ export const additions = {
       ['File tabs', {}],
     ],
   ),
-
   ComparisonLens: example(
     'ComparisonLens',
     {
@@ -156,6 +157,7 @@ export const additions = {
       ['Split', { variant: 'split' }],
     ],
   ),
+
   DataGrid: example(
     'DataGrid',
     {
@@ -269,7 +271,6 @@ export const additions = {
       ],
     ],
   ),
-
   ExpandableSurface: example(
     'ExpandableSurface',
     { backLabel: 'Collection', expanded: false, variant: pick('folio', 'panorama') },
@@ -279,6 +280,7 @@ export const additions = {
       ['Panorama', { expanded: true, variant: 'panorama' }],
     ],
   ),
+
   ExplodedView: example(
     'ExplodedView',
     {
@@ -630,6 +632,16 @@ export const additions = {
     [
       ['Fastest first', {}],
       ['Slowest first', { descending: true }],
+    ],
+  ),
+  ReportWorkspace: example(
+    'ReportWorkspace',
+    { layout: pick('rail', 'column', 'split'), reset: true },
+    (props) => <ReportWorkspaceDemo {...props} />,
+    [
+      ['Section rail', {}],
+      ['Single column', { layout: 'column' }],
+      ['Side by side', { layout: 'split' }],
     ],
   ),
   ScatterPlot: example(

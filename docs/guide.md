@@ -456,7 +456,7 @@ Import these components from `@nkzw/design`. Omit the optional styling and conte
 | `Avatar`                                                      | `variant`    | `squircle`  | `circle`, `color`                                  |
 | `Select`, `TextField`, `Textarea`, `NumberInput`, `Typeahead` | `variant`    | `outline`   | `filled`, `inset`, `quiet`                         |
 | `Holo`                                                        | `variant`    | `spectrum`  | `opal`, `prism`, `aurora`, `gold-leaf`, `titanium` |
-| `Shimmer`                                                     | `variant`    | `silver`    | `pearl`, `pulse`                                   |
+| `Shimmer`, `TextShimmer`                                      | `variant`    | `silver`    | `pearl`, `pulse`                                   |
 | `Badge`                                                       | `variant`    | `soft`      | `outline`                                          |
 | `Tooltip`                                                     | `content`    | Text label  | Add `shortcut` or `description`                    |
 | `DropdownMenu`                                                | `items`      | Text labels | Optional `icon` and `shortcut` per item            |
@@ -725,6 +725,20 @@ import { Avatar, Button, Shimmer } from '@nkzw/design';
 
 In HTML use `<div class="nkzw-shimmer" data-nkzw-shimmer="silver" aria-busy="true" inert>…</div>`. Remove both `aria-busy` and `inert` when content is ready. Only include placeholders when the page can actually load content.
 
+## Animate a progress label
+
+Use `TextShimmer` for words people can read while work continues. It inherits the surrounding typography and keeps the same text in the layout when loading ends. Import it from `@nkzw/design` or directly from `@nkzw/design/text-shimmer`.
+
+```tsx
+import { TextShimmer } from '@nkzw/design';
+
+<TextShimmer loading={pending} variant="pearl">
+  Reviewing changes
+</TextShimmer>;
+```
+
+Silver sweeps across the letters. Pearl adds blue and lilac. Pulse changes the brightness of the whole label. Set `duration` in milliseconds and `intensity` from 0 to 100, or use the timing and intensity in `textShimmerDefaults` for each variant. Set `paused` to freeze the reflection. With reduced motion, forced colors or print, the text keeps its ordinary color.
+
 ## Holo titles
 
 Import `Holo` from `@nkzw/design/holo` to load just the effect and its motion tokens on a custom site.
@@ -860,6 +874,23 @@ For rich text, install [`@nkzw/design-editor`](../editor/README.md) alongside `@
 
 ## Generate a report
 
+Use `$report` or start an editable React project with Vite+ and Apollo.
+
+```sh
+pnpx @nkzw/design report --new my-report
+cd my-report
+pnpm install
+pnpm build
+```
+
+The project starts with a clean workspace. To copy a working example, append its name to the creation command, as in `pnpx @nkzw/design report --new my-report performance`. Edit `Report.tsx` and run `pnpm build` again. Share `report.html` on its own. The build renders the initial page and embeds the client code so readers can use the experiment offline. Build only trusted sources.
+
+[ReportWorkspace](../design/skills/report/references/react.md) from `@nkzw/design/report-workspace` links to each section from a sticky rail. Use any Apollo component inside a section. Keep the experiment, comparison and next action connected through the same React state. See the [report guide](../design/skills/report/SKILL.md) for performance, architecture, planning, debugging, comparison and budget examples.
+
+### Generate from an HTML fragment
+
+For simple documents, keep the lightweight generator.
+
 ```sh
 pnpx @nkzw/design report body.html "Response times" > report.html
 ```
@@ -923,7 +954,13 @@ function Review() {
 
 By default, the overview scales each 960 × 618 preview to fit its tile and unmounts distant previews. For lightweight content such as text drafts, set `thumbnailMode="natural"` on `MockupWorkspace`. This keeps all thumbnails mounted and lets their content determine the row height as you scroll.
 
-The renderer receives `decision`, `variant`, `choices` and `thumbnail`. Use the same starting state for each variant. Keep keyboard handlers and side effects out of thumbnails. Pass `renderChoices` to offer **Combined preview** when multiple decisions form a distinct flow. Omit it if the regular preview already covers that flow. The workspace hides the control for a single decision. Unresolved decisions use the first option for previews only.
+The renderer receives `decision`, `variant`, `choices` and `thumbnail`. Use the same starting state for each variant. Keep keyboard handlers and side effects out of thumbnails. Pass `renderChoices` to offer **Preview flow** when multiple decisions form a distinct flow. Omit it if the regular preview already covers that flow. The workspace hides the control for a single decision. The play button becomes available after the first choice and turns blue when every decision has a choice. Unresolved decisions use the first option for previews only.
+
+Hold Shift and click a detail, or select **Comment** and tap it. Markdown comments save as you type. Click outside to close. Hover over a bubble to read the comment and click the text to edit it. To remove it, click the bubble and choose **Delete comment**. The comment stays with the variant you saw. For items that move, add a unique `data-nkzw-anchor` such as `data-nkzw-anchor="article-title"`. The export includes the target, pixel coordinates, preview dimensions and any options shown together.
+
+A blue star marks the recommendation. Choosing it turns the star gold. Choosing a different option gives it a gold check. **Request changes** clears approval and keeps your feedback. For feedback about the whole decision, use **Add note**.
+
+The optional `appearance` prop accepts `marker` (default `bubble` or `cursor`), `recommendation` (`star` or `text`), `selection` (`gold` or `green`), `actions` (`tint` or `neutral`) and `flow` (`toolbar` or `sidebar`).
 
 Use letters, digits, underscores and hyphens in IDs and revisions. Keep IDs stable across builds. Change a decision’s revision when its design or task changes. Its previous choice and notes remain available while the other decisions stay settled. The workspace owns the `#mockups/` URL fragment and stores drafts by review ID in the browser. Pass `embedded` to leave the page URL alone and handle shortcuts only inside the workspace. Use Decisions to copy a summary or transfer JSON between browsers.
 

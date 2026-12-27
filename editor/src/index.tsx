@@ -24,7 +24,12 @@ import {
   type Ref,
 } from 'react';
 import { LinkPopup, pastedURL } from './LinkPopup.js';
-import { markdownExtensions, parseEditorMarkdown, serializeEditorMarkdown } from './markdown.js';
+import {
+  markdownExtensions,
+  normalizePastedParagraphs,
+  parseEditorMarkdown,
+  serializeEditorMarkdown,
+} from './markdown.js';
 import { emojiTools, inProse } from './shortcodes.js';
 import '#styles/editor';
 
@@ -323,9 +328,16 @@ export function MarkdownEditor({
           return false;
         },
         transformPasted(slice, view) {
-          return shortcodes && inProse(view.state.selection.$from)
-            ? new Slice(shortcodes.expandEmoji(slice.content), slice.openStart, slice.openEnd)
-            : slice;
+          const { $from } = view.state.selection;
+          if (!inProse($from)) {
+            return slice;
+          }
+          return normalizePastedParagraphs(
+            shortcodes
+              ? new Slice(shortcodes.expandEmoji(slice.content), slice.openStart, slice.openEnd)
+              : slice,
+            $from,
+          );
         },
       },
       extensions: [...markdownExtensions, ...(shortcodes ? [shortcodes.extension] : [])],

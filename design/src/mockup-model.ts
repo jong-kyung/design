@@ -12,7 +12,29 @@ export type MockupDecision = {
   title: string;
 };
 export type MockupReview = { decisions: ReadonlyArray<MockupDecision>; id: string; title: string };
-export type Entry = { choice?: string; note?: string; revise?: boolean };
+export type MockupComment = {
+  /** Stable author-provided key, or the element's path through the preview. */
+  anchor?: string;
+  composition?: Record<string, string>;
+  height: number;
+  id: string;
+  path?: Array<number>;
+  target: string;
+  text: string;
+  u: number;
+  v: number;
+  variant: string;
+  width: number;
+  /** Original CSS pixels, plus fractions within the target for responsive previews. */
+  x: number;
+  y: number;
+};
+export type Entry = {
+  choice?: string;
+  comments?: Array<MockupComment>;
+  note?: string;
+  revise?: boolean;
+};
 export type Records = Record<string, Entry>;
 
 const identifier = /^[a-zA-Z0-9_-]+$/;
@@ -47,6 +69,48 @@ export function validate(review: MockupReview) {
   }
 }
 
+function validComments(value: unknown): value is Array<MockupComment> {
+  if (!Array.isArray(value)) {
+    return false;
+  }
+  const seen = new Set<string>();
+  for (const c of value) {
+    if (
+      !c ||
+      !valid(c.id) ||
+      seen.has(c.id) ||
+      !valid(c.variant) ||
+      typeof c.text !== 'string' ||
+      !c.text.trim() ||
+      typeof c.target !== 'string' ||
+      (c.anchor !== undefined && typeof c.anchor !== 'string') ||
+      (c.path !== undefined &&
+        (!Array.isArray(c.path) ||
+          c.path.some((i: number) => !Number.isSafeInteger(i) || i < 0))) ||
+      ![c.x, c.y, c.width, c.height, c.u, c.v].every(Number.isFinite) ||
+      c.width <= 0 ||
+      c.height <= 0 ||
+      c.x < 0 ||
+      c.y < 0 ||
+      c.x > c.width ||
+      c.y > c.height ||
+      c.u < 0 ||
+      c.u > 1 ||
+      c.v < 0 ||
+      c.v > 1 ||
+      (c.composition !== undefined &&
+        (!c.composition ||
+          typeof c.composition !== 'object' ||
+          Array.isArray(c.composition) ||
+          Object.entries(c.composition).some(([key, id]) => !valid(key) || !valid(id))))
+    ) {
+      return false;
+    }
+    seen.add(c.id);
+  }
+  return true;
+}
+
 export function parseRecords(raw: unknown) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw Error();
@@ -63,17 +127,18 @@ export function parseRecords(raw: unknown) {
     ) {
       throw Error();
     }
-    const { choice, note, revise } = item;
+    const { choice, comments, note, revise } = item;
     if (
       (choice !== undefined && !valid(choice)) ||
+      (comments !== undefined && !validComments(comments)) ||
       (note !== undefined && typeof note !== 'string') ||
       (revise !== undefined && typeof revise !== 'boolean') ||
       (choice && revise)
     ) {
       throw Error();
     }
-    if (choice || note || revise) {
-      records.push([key, { choice, note, revise }]);
+    if (choice || comments?.length || note || revise) {
+      records.push([key, { choice, comments, note, revise }]);
     }
   }
   return Object.fromEntries(records);
@@ -126,6 +191,7 @@ export function summarize(
     return {
       data: {
         choice: selected?.id ?? null,
+        comments: entry.comments ?? [],
         id,
         label: selected?.label ?? null,
         letter: selected?.letter ?? null,
@@ -151,9 +217,33 @@ export function summarize(
   );
   const summary = [
     review.title,
-    ...rows.map(
-      ({ data, decision, state }) =>
-        decision.title + ' — ' + state + (data.note ? '\n' + data.note : ''),
+    ...rows.map(({ data, decision, state }) =>
+      [
+        decision.title + ' — ' + state,
+        data.note,
+        ...data.comments.map((c) => {
+          const view = c.composition
+            ? JSON.stringify(c.composition)
+            : (decision.options.find((option) => option.id === c.variant)?.name ?? c.variant);
+          return (
+            view +
+            ' · ' +
+            c.target +
+            ' (' +
+            c.x +
+            ', ' +
+            c.y +
+            ' / ' +
+            c.width +
+            ' × ' +
+            c.height +
+            ') — ' +
+            c.text
+          );
+        }),
+      ]
+        .filter(Boolean)
+        .join('\n'),
     ),
   ].join('\n\n');
   return {
