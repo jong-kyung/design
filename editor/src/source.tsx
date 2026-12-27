@@ -7,6 +7,7 @@ import type { MarkdownEditorProps } from './index.js';
 import { LinkPopup, type LinkTarget } from './LinkPopup.js';
 import { sourceCommands } from './sourceCommands.js';
 import { sourceFormatting } from './sourceFormatting.js';
+import { sourceSelections } from './sourceSelections.js';
 import { updateSource } from './updateSource.js';
 import '#styles/source';
 
@@ -102,6 +103,7 @@ export function MarkdownSource(input: MarkdownSourceProps) {
         ...(initial.value?.includes('\r\n') ? [EditorState.lineSeparator.of('\r\n')] : []),
         EditorView.lineWrapping,
         sourceFormatting,
+        sourceSelections,
         history(),
         sourceCommands(setLink),
         keymap.of([...historyKeymap, ...defaultKeymap]),

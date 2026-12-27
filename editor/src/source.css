@@ -124,3 +124,12 @@
   border-bottom-left-radius: var(--nkzw-radius);
   border-bottom-right-radius: var(--nkzw-radius);
 }
+.nkzw-markdown-source-editor :is(.nkzw-md-cursor, .nkzw-md-selection) {
+  pointer-events: none;
+}
+.nkzw-markdown-source-editor .cm-focused .nkzw-md-cursor {
+  border-left: 2px solid var(--nkzw-source-caret, var(--nkzw-accent));
+}
+.nkzw-markdown-source-editor .nkzw-md-selection {
+  background: color-mix(in srgb, var(--nkzw-accent-fill) 36%, transparent);
+}

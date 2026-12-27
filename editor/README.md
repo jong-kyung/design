@@ -88,4 +88,6 @@ Emphasis, completed tasks, links, inline code and `==highlights==` keep their de
 
 The source entry uses CodeMirror and Apollo’s self-hosted Fira Code. Both editors enable Fira Code ligatures by default. Pass `ligatures={false}` to either editor or add `data-nkzw-ligatures="false"` to a parent to disable them across editors and code blocks. Set `--nkzw-source-size`, `--nkzw-source-padding` or `--nkzw-source-caret` to adjust the layout. Use `variant="embedded"` for the default outlined field. Set the height on the editor class to give it its own scroll area.
 
+In Markdown source, Option-click to add or remove a cursor, or press ⌥⌘↑ or ⌥⌘↓ to add one above or below. Press ⌘D to select a word and repeat to add the next match. Use ⌃⌘G to select all matches (Ctrl+Shift+L on Windows and Linux). Shift+Option-drag selects a column. Shift+Option+I puts a cursor at the end of each selected line. Escape returns to one cursor.
+
 The source editor supports `readOnly`, `spellCheck`, `autoFocus`, `placeholder`, `MarkdownEditorHandle` and the same Command or Control + Enter action as the document editor. The host owns persistence.

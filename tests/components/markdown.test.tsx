@@ -484,3 +484,95 @@ test.for([false, true])(
     }
   },
 );
+const selectMatches = () =>
+  modifier === 'Meta' ? key('{Control>}g{/Control}') : key('{Shift>}l{/Shift}');
+
+test('source edits repeated words together and restores the selection on undo', async ({
+  onTestFinished,
+}) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  const value = 'fox fox\r\nfoxtrot fox';
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value={value} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  ref.current!.focus({ defaultSelection: 'rootStart' });
+  await selectMatches();
+  await expect.poll(() => document.querySelectorAll('.nkzw-md-selection').length).toBe(2);
+  await key('b');
+  expect(ref.current!.getMarkdown()).toBe('**fox** **fox**\r\nfoxtrot **fox**');
+  await key('z');
+  expect(ref.current!.getMarkdown()).toBe(value);
+  await userEvent.keyboard('x');
+  expect(ref.current!.getMarkdown()).toBe('x x\r\nfoxtrot x');
+  await expect.poll(() => document.querySelectorAll('.nkzw-md-cursor').length).toBe(2);
+  await userEvent.keyboard('{Escape}!');
+  expect(ref.current!.getMarkdown()).toBe('x! x\r\nfoxtrot x');
+});
+
+test('source adds occurrences, indents shared lines once and links every selection', async ({
+  onTestFinished,
+}) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value={'one one\none'} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  ref.current!.focus({ defaultSelection: 'rootStart' });
+  await key('d');
+  await key('d');
+  await userEvent.keyboard('{Tab}');
+  expect(ref.current!.getMarkdown()).toBe('  one one\none');
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+  paste('https://example.org');
+  expect(ref.current!.getMarkdown()).toBe(
+    '[one](https://example.org) [one](https://example.org)\none',
+  );
+});
+
+test('source adds vertical cursors and turns selected lines into cursors', async ({
+  onTestFinished,
+}) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value={'red\ngreen\nblue'} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  ref.current!.focus({ defaultSelection: 'rootStart' });
+  await key('{Alt>}{ArrowDown}{/Alt}');
+  await userEvent.keyboard('x');
+  expect(ref.current!.getMarkdown()).toBe('xred\nxgreen\nblue');
+  await key('a');
+  await userEvent.keyboard('{Shift>}{Alt>}i{/Alt}{/Shift}!');
+  expect(ref.current!.getMarkdown()).toBe('xred!\nxgreen!\nblue!');
+});
+
+test('Option-click adds and removes source cursors', async ({ onTestFinished }) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value={'one\ntwo\nthree'} />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  ref.current!.focus({ defaultSelection: 'rootStart' });
+  for (const text of ['two', 'three', 'two']) {
+    await page
+      .getByText(text, { exact: true })
+      .click({ modifiers: ['Alt'], position: { x: 1, y: 6 } });
+  }
+  await userEvent.keyboard('x');
+  expect(ref.current!.getMarkdown()).toBe('xone\ntwo\nxthree');
+});
+
+test('source recognizes the physical line-end shortcut on an Option keyboard layout', async ({
+  onTestFinished,
+}) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value={'one\ntwo\n'} />));
+  const input = page.getByRole('textbox', { name: 'Note' });
+  await input.click();
+  await key('a');
+  input.element().dispatchEvent(
+    new KeyboardEvent('keydown', {
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+      code: 'KeyI',
+      key: 'ˆ',
+      shiftKey: true,
+    }),
+  );
+  await userEvent.keyboard('!');
+  expect(ref.current!.getMarkdown()).toBe('one!\ntwo!\n');
+});
