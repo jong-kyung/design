@@ -71,6 +71,7 @@ jobs:
           name: packages
           path: ${{ runner.temp }}/packages/*.tgz
           if-no-files-found: error
+          retention-days: 1
 
   publish:
     if: github.repository == 'nkzw-tech/design'
