@@ -241,8 +241,43 @@
   .nkzw-button[data-tone='danger'] {
     color: var(--nkzw-danger);
   }
-  .nkzw-button:where(:not(:disabled, [aria-disabled='true'])):hover {
-    box-shadow: inset 0 0 0 100vmax var(--nkzw-button-hover);
+  /* Replace the browser's tap flash only where Apollo provides press feedback.
+     Segments have an invisible radio covering the label, so the highlight must
+     also be transparent on the actual hit target. */
+  @media (any-pointer: coarse) {
+    :where(
+      .nkzw-button,
+      .nkzw-menu-item,
+      .nkzw-select select,
+      .nkzw-table-action,
+      .nkzw-tree button,
+      .nkzw-tab-strip button,
+      .nkzw-code-toolbar [role='tab'],
+      .nkzw-checkbox,
+      .nkzw-switch,
+      .nkzw-radio,
+      .nkzw-disclosure > summary,
+      .nkzw-tags [data-tag] button,
+      button:is(.nkzw-avatar, .nkzw-badge),
+      :is(a, button).nkzw-card
+    ) {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+
+      &:active:where(
+          :not(:disabled, [aria-disabled='true'], [data-disabled], :has(> input:disabled))
+        ) {
+        opacity: 0.68;
+      }
+    }
+    .nkzw-slider {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+  @media (hover: hover) {
+    .nkzw-button:where(:not(:disabled, [aria-disabled='true'])):hover {
+      box-shadow: inset 0 0 0 100vmax var(--nkzw-button-hover);
+    }
   }
   .nkzw-button[data-variant='quiet'],
   .nkzw-segments > .nkzw-button {
@@ -531,8 +566,10 @@
     height: 20px;
     flex: none;
   }
-  .nkzw-tags [data-tag] button:hover {
-    background: var(--nkzw-hover);
+  @media (hover: hover) {
+    .nkzw-tags [data-tag] button:hover {
+      background: var(--nkzw-hover);
+    }
   }
   .nkzw-badge {
     --nkzw-badge-ink: var(--nkzw-muted);
@@ -925,8 +962,10 @@
   --typeahead-background: transparent;
   --typeahead-border: transparent;
 }
-[data-nkzw] .nkzw-search-quiet .nkzw-typeahead__input:hover:enabled {
-  --typeahead-background: var(--nkzw-hover);
+@media (hover: hover) {
+  [data-nkzw] .nkzw-search-quiet .nkzw-typeahead__input:hover:enabled {
+    --typeahead-background: var(--nkzw-hover);
+  }
 }
 [data-nkzw] .nkzw-search .nkzw-typeahead__input[aria-invalid='true'] {
   border-color: var(--nkzw-danger);
@@ -971,8 +1010,10 @@
   --nkzw-button-icon: 18px;
   color: var(--nkzw-muted);
 }
-.nkzw-search-input .nkzw-search-clear:hover {
-  color: var(--nkzw-text);
+@media (hover: hover) {
+  .nkzw-search-input .nkzw-search-clear:hover {
+    color: var(--nkzw-text);
+  }
 }
 
 @layer nkzw {
@@ -1010,9 +1051,11 @@
     background: transparent;
     border-color: transparent;
   }
-  .nkzw-input.nkzw-field-quiet:hover:enabled,
-  .nkzw-select[data-variant='quiet'] select:hover:enabled {
-    background: var(--nkzw-hover);
+  @media (hover: hover) {
+    .nkzw-input.nkzw-field-quiet:hover:enabled,
+    .nkzw-select[data-variant='quiet'] select:hover:enabled {
+      background: var(--nkzw-hover);
+    }
   }
   .nkzw-input[aria-invalid='true'],
   .nkzw-select select[aria-invalid='true'] {

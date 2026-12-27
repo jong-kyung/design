@@ -40,7 +40,12 @@
   border-radius: var(--nkzw-radius);
   outline-offset: -2px;
 }
-.nkzw-code-toolbar [role='tab']:is(:hover, [aria-selected='true']) {
+@media (hover: hover) {
+  .nkzw-code-toolbar [role='tab']:hover {
+    background: var(--nkzw-hover);
+  }
+}
+.nkzw-code-toolbar [role='tab'][aria-selected='true'] {
   background: var(--nkzw-hover);
 }
 .nkzw-file-label {

@@ -238,6 +238,8 @@ Set `data-density` on the theme root to change the base control height. Buttons,
 | Large   | `large`            | 40 px  |
 | Touch   | `touch`            | 44 px  |
 
+For a touch-first interface, set `data-density="touch"` on the theme root. Apollo keeps the chosen density when you switch input devices. On touchscreens, buttons and segmented controls dim during a press and use `touch-action: manipulation` to keep taps responsive while allowing scrolling and pinch zoom. Ordinary links and editable text keep their browser behavior.
+
 Set `data-nkzw-shape` on `<html>` for the whole app or on a section to change just that section. The setting carries through nested themes. For example, an app can start with conventional rounded corners and use the default curve for one panel.
 
 ```html

@@ -359,9 +359,11 @@
   .nkzw-disclosure > summary::-webkit-details-marker {
     display: none;
   }
-  .nkzw-disclosure > summary:hover,
-  .nkzw-popover > label:hover {
-    background: var(--nkzw-hover);
+  @media (hover: hover) {
+    .nkzw-disclosure > summary:hover,
+    .nkzw-popover > label:hover {
+      background: var(--nkzw-hover);
+    }
   }
   .nkzw-disclosure > summary > svg:first-child {
     flex: none;
@@ -553,9 +555,14 @@
     padding: 7px 8px;
     white-space: nowrap;
   }
-  .nkzw-tree button:hover,
-  .nkzw-table tbody tr:not([data-detail]):hover {
-    background: var(--nkzw-hover);
+  @media (hover: hover) {
+    .nkzw-tree button:hover,
+    .nkzw-table tbody tr:not([data-detail]):hover {
+      background: var(--nkzw-hover);
+    }
+    .nkzw-table-action:hover {
+      color: var(--nkzw-accent);
+    }
   }
   .nkzw-tree button[aria-selected='true'],
   .nkzw-table tbody tr[aria-selected='true'] {
@@ -607,8 +614,7 @@
     font-weight: 550;
     color: var(--nkzw-muted);
   }
-  .nkzw-table th[aria-sort],
-  .nkzw-table-action:hover {
+  .nkzw-table th[aria-sort] {
     color: var(--nkzw-accent);
   }
   .nkzw-table-action svg {

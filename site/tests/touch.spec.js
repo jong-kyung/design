@@ -64,3 +64,23 @@ test('touch navigation, search and tag selection', async ({ page: phone }) => {
   await expect(person).toHaveValue('Jun Park');
   await expect(person).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('segments give press feedback without a browser flash or sticky hover', async ({ page }) => {
+  await page.goto(new URL('../../dist/library.html#segmented-control', import.meta.url).href);
+  const group = page.getByRole('radiogroup', { name: 'Units' });
+  const choice = group.getByRole('radio', { name: 'Imperial' });
+  const label = group.locator('label').filter({ hasText: 'Imperial' });
+  await expect(choice).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+  await expect(label).toHaveCSS('touch-action', 'manipulation');
+  // Hold the pointer down to inspect the intermediate state, then exercise touch activation.
+  await choice.hover();
+  await expect(label).toHaveCSS('box-shadow', 'none');
+  await page.mouse.down();
+  await expect(label).not.toHaveCSS('opacity', '1');
+  await page.mouse.up();
+  await expect(choice).toBeChecked();
+  await expect(label).toHaveCSS('opacity', '1');
+  await group.getByRole('radio', { name: 'Metric' }).tap();
+  await expect(choice).not.toBeChecked();
+  await expect(label).toHaveCSS('box-shadow', 'none');
+});

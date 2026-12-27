@@ -61,8 +61,10 @@
     max-width: 44%;
     white-space: normal;
   }
-  .nkzw-notification > .nkzw-notification-action:hover {
-    text-decoration: none;
+  @media (hover: hover) {
+    .nkzw-notification > .nkzw-notification-action:hover {
+      text-decoration: none;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .nkzw-notification {
