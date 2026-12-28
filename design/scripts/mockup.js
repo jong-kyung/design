@@ -81,6 +81,23 @@ export async function serveMockup(args) {
     throw Error('Usage: pnpx @nkzw/design mockup <review.html> [--port <number>]');
   }
   const page = resolve(positionals[0]);
+  const server = await startMockupServer(page, { port });
+  console.log('Review http://127.0.0.1:' + server.address().port + '/');
+  console.log('Decisions ' + page.replace(/\.html?$/i, '.decisions.json'));
+  return server;
+}
+
+export async function startMockupServer(path, { frameAncestor, port = 0 } = {}) {
+  const page = resolve(path);
+  if (!/\.html?$/i.test(page)) {
+    throw Error('Expected a review HTML file.');
+  }
+  if (
+    frameAncestor !== undefined &&
+    !/^[a-z][a-z0-9+.-]*:\/\/[a-z0-9.-]+(?::[0-9]+)?$/i.test(frameAncestor)
+  ) {
+    throw Error('Expected one exact frame origin.');
+  }
   const file = page.replace(/\.html?$/i, '.decisions.json');
   readPage(page);
   readDecisions(file);
@@ -91,7 +108,11 @@ export async function serveMockup(args) {
       res.end(body);
     };
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('X-Frame-Options', 'DENY');
+    if (frameAncestor) {
+      res.setHeader('Content-Security-Policy', 'frame-ancestors ' + frameAncestor);
+    } else {
+      res.setHeader('X-Frame-Options', 'DENY');
+    }
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     const host = '127.0.0.1:' + req.socket.localPort;
     if (
@@ -150,7 +171,5 @@ export async function serveMockup(args) {
   });
   server.listen(port, '127.0.0.1');
   await once(server, 'listening');
-  console.log('Review http://127.0.0.1:' + server.address().port + '/');
-  console.log('Decisions ' + file);
   return server;
 }

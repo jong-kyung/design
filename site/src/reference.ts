@@ -469,8 +469,13 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['label', 'string · required', 'Button text.'],
     [
       'items',
-      '{ label, value, shortcut?, icon?, tone?, disabled? }[] · required',
+      '{ label, value, shortcut?, icon?, tone?, disabled?, separatorBefore? }[]',
       'Shortcuts are display hints.',
+    ],
+    [
+      'children',
+      'ReactNode',
+      'In a controlled or context menu, use DropdownMenu.Item and group related actions in DropdownMenu.Submenu with a label and optional icon instead of passing items.',
     ],
     ['action', 'Action<T>', 'Receives the chosen value and locks the trigger while pending.'],
     ['value', 'string', 'Turn the items into a radio group with this selection.'],

@@ -1162,7 +1162,14 @@
     margin-inline-start: auto;
     padding-inline-start: 14px;
   }
-  .nkzw-menu-item[data-highlighted] {
+  .nkzw-submenu-caret {
+    margin-inline-start: auto;
+    color: var(--nkzw-muted);
+  }
+  .nkzw-submenu-caret:dir(rtl) {
+    scale: -1 1;
+  }
+  .nkzw-menu-item:is([data-highlighted], [data-popup-open]) {
     background: var(--nkzw-hover);
   }
   .nkzw-menu-item[data-disabled] {

@@ -168,3 +168,25 @@ test('local reviews save a portable export and reject stale edits', async ({
     child.kill();
   }
 });
+
+test('only an explicit host origin may embed a local review', async ({ request }, info) => {
+  const { startMockupServer } = await import('@nkzw/design/mockup-server');
+  const file = info.outputPath('review.html');
+  writeFileSync(file, '<!doctype html><html><body>nkzw-mockup-server</body></html>');
+  await expect(
+    startMockupServer(file, { frameAncestor: 'https://one.test https://two.test' }),
+  ).rejects.toThrow();
+  for (const frameAncestor of [undefined, 'desktop://app']) {
+    const server = await startMockupServer(file, { frameAncestor });
+    try {
+      const response = await request.get('http://127.0.0.1:' + server.address().port + '/');
+      const headers = response.headers();
+      expect(headers['x-frame-options']).toBe(frameAncestor ? undefined : 'DENY');
+      expect(headers['content-security-policy']).toBe(
+        frameAncestor ? 'frame-ancestors desktop://app' : undefined,
+      );
+    } finally {
+      server.close();
+    }
+  }
+});

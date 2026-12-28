@@ -20,6 +20,7 @@
     "docs",
     "scripts/cli.js",
     "scripts/mockup.js",
+    "scripts/mockup.d.ts",
     "scripts/report.js",
     "skills",
     "scripts/setup.js"
@@ -111,6 +112,10 @@
     "./markdown": {
       "types": "./dist/Markdown.d.ts",
       "default": "./dist/Markdown.js"
+    },
+    "./mockup-server": {
+      "types": "./scripts/mockup.d.ts",
+      "node": "./scripts/mockup.js"
     },
     "./mockups": {
       "types": "./dist/mockups.d.ts",

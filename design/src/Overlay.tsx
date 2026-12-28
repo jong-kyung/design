@@ -1,6 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
+import { CaretRightIcon } from '@phosphor-icons/react/CaretRight';
 import { CheckIcon } from '@phosphor-icons/react/Check';
 import { Fragment, useId, useRef, type ReactElement, type ReactNode } from 'react';
 import type { Alignment, OverlaySide } from './props.js';
@@ -267,4 +268,41 @@ function DropdownMenuRoot<T extends string>(
   );
 }
 
-export const DropdownMenu = Object.assign(DropdownMenuRoot, { Item: DropdownMenuItem });
+function DropdownSubmenu({
+  children,
+  icon,
+  label,
+}: {
+  children: ReactNode;
+  icon?: ReactNode;
+  label: string;
+}) {
+  const { container, trigger } = usePortal();
+  return (
+    <Menu.SubmenuRoot>
+      <Menu.SubmenuTrigger className="nkzw-menu-item" label={label} ref={trigger}>
+        {icon}
+        {label}
+        <CaretRightIcon aria-hidden className="nkzw-submenu-caret" size={12} />
+      </Menu.SubmenuTrigger>
+      <Menu.Portal className="nkzw-portal" container={container}>
+        <Menu.Positioner
+          align="start"
+          className="nkzw-positioner"
+          collisionPadding={8}
+          side="inline-end"
+          sideOffset={4}
+        >
+          <Menu.Popup aria-label={label} className="nkzw-popup nkzw-menu">
+            {children}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.SubmenuRoot>
+  );
+}
+
+export const DropdownMenu = Object.assign(DropdownMenuRoot, {
+  Item: DropdownMenuItem,
+  Submenu: DropdownSubmenu,
+});

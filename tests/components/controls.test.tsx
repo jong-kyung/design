@@ -3,6 +3,7 @@ import {
   Button,
   CopyButton,
   Dialog,
+  DropdownMenu,
   Image,
   Notice,
   Notification,
@@ -39,6 +40,33 @@ function mount(children: React.ReactNode) {
     host.remove();
   };
 }
+
+test('a context submenu opens with the keyboard and returns focus to its parent', async ({
+  onTestFinished,
+}) => {
+  const close = vi.fn();
+  const choose = vi.fn();
+  onTestFinished(
+    mount(
+      <DropdownMenu anchor={new DOMRect(30, 30)} label="Actions" onClose={close}>
+        <DropdownMenu.Submenu label="Move to">
+          <DropdownMenu.Item onClick={choose}>Archive</DropdownMenu.Item>
+        </DropdownMenu.Submenu>
+      </DropdownMenu>,
+    ),
+  );
+  const trigger = page.getByRole('menuitem', { name: 'Move to' });
+  const child = page.getByRole('menuitem', { name: 'Archive' });
+  await expect.element(trigger).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.element(child).toHaveFocus();
+  await userEvent.keyboard('{Escape}');
+  await expect.element(trigger).toHaveFocus();
+  expect(close).not.toHaveBeenCalled();
+  await trigger.hover();
+  await child.click();
+  expect(choose).toHaveBeenCalledOnce();
+});
 
 test('reopening a search filter during its exit animation discards canceled edits', async ({
   onTestFinished,
