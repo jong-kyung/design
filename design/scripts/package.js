@@ -6,8 +6,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite-plus';
 import { DisclosureCaret } from '../dist/DisclosureCaret.js';
 
-// Give the installed skill the same three source files shown on the public report page.
-for (const file of ['Report.tsx', 'report.css', 'usePlayback.ts']) {
+// Give the installed skill the report from the public page and its local dependencies.
+for (const file of [
+  'Report.tsx',
+  'report.css',
+  'Dashboard.tsx',
+  'dashboard.css',
+  'measurements.ts',
+  'usePlayback.ts',
+]) {
   cpSync('../site/src/examples/' + file, 'skills/report/assets/streaming/' + file);
 }
 

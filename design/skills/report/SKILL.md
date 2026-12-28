@@ -21,6 +21,16 @@ pnpm install
 
 Build the report in `Report.tsx` using the user's actual data, assumptions and sources. Keep unrelated data and credentials out of the file. Use `pnpm dev` for iteration and `pnpm build` to produce `report.html`. Only build trusted code.
 
+## Choose what appears in chat
+
+When chat supports interactive previews, choose one view for the question in this turn.
+
+- “What appears first?” Replay the sequence when order or timing matters.
+- “How much faster?” Put comparable results on the same chart.
+- “When does it help?” Let the reader adjust one input in a sentence and see where the answer changes.
+
+Keep the result and its control together. Let the reader expand into the standalone report with the same inputs. Use the chat’s existing reply controls for follow-ups.
+
 ## Use examples for inspiration
 
 These examples illustrate the level of interactivity to aim for. Borrow a detail, combine ideas or invent an entirely different experience. Choose the sections, components and interactions that fit the question. For instance, a report about conflicting edits could let the reader edit two copies of a note, reconnect them in either order and see which words survive.

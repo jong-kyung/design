@@ -219,7 +219,14 @@ test('installed skills can find their guides and generate a portable interactive
       }
     }
   }
-  for (const file of ['Report.tsx', 'report.css', 'usePlayback.ts']) {
+  for (const file of [
+    'Report.tsx',
+    'report.css',
+    'Dashboard.tsx',
+    'dashboard.css',
+    'measurements.ts',
+    'usePlayback.ts',
+  ]) {
     expect(readFileSync(join(root, 'report/assets/streaming', file), 'utf8')).toBe(
       readFileSync(join('site/src/examples', file), 'utf8'),
     );
