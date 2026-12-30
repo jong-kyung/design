@@ -50,7 +50,14 @@ export { Button, type ButtonProps, StableLabel } from './react.js';
 export { Badge, type BadgeProps } from './Badge.js';
 export { TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/typeahead/core';
 export { Typeahead, type TypeaheadProps } from './Typeahead.js';
-export { type Action, matchesQuery, useAction, useCopiedState } from './unstyled.js';
+export {
+  type Action,
+  type SearchOptions,
+  useSearch,
+  matchesQuery,
+  useAction,
+  useCopiedState,
+} from './unstyled.js';
 
 function classes(base: string, extra?: string) {
   return extra ? base + ' ' + extra : base;

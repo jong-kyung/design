@@ -106,6 +106,28 @@ function center(element: Element) {
   return rect.top + rect.height / 2;
 }
 
+test('a colored contents marker jumps directly to its entry', async ({ onTestFinished }) => {
+  const select = vi.fn();
+  onTestFinished(
+    mount(
+      <div style={{ height: 360, position: 'relative' }}>
+        <TableOfContents
+          items={[
+            { id: 'first', label: 'Start' },
+            { id: 'review', label: 'Review', markerColor: '#e5aa00' },
+          ]}
+          label="Sections"
+          onChange={select}
+          value="first"
+        />
+      </div>,
+    ),
+  );
+  const marker = page.getByTitle('Review').first();
+  await marker.click();
+  expect(select).toHaveBeenCalledWith('review');
+});
+
 test('an overflowing table of contents aligns its dot and click targets with visible rows', async ({
   onTestFinished,
 }) => {

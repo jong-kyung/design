@@ -38,6 +38,15 @@ export type MarkdownEditorHandle = {
     defaultSelection?: 'rootStart' | 'rootEnd';
     preventScroll?: boolean;
   }) => void;
+  /** Read the current prose caret and replace a prefix in one undoable edit. */
+  getCaret: () =>
+    | {
+        atBlockEnd: boolean;
+        before: string;
+        bounds: () => DOMRect;
+        replace: (prefix: string, text: string) => void;
+      }
+    | undefined;
   getMarkdown: () => string;
 };
 
@@ -421,6 +430,34 @@ export function MarkdownEditor({
         if (!preventScroll) {
           view.dispatch(view.state.tr.scrollIntoView());
         }
+      },
+      getCaret() {
+        if (!editor || editor.isDestroyed || !editor.isFocused) {
+          return;
+        }
+        const { state, view } = editor;
+        const { $from, empty, from } = state.selection;
+        if (!empty || !inProse($from)) {
+          return;
+        }
+        const before = $from.parent.textBetween(0, $from.parentOffset, '', '\uFFFC');
+        return {
+          atBlockEnd: $from.parentOffset === $from.parent.content.size,
+          before,
+          bounds: () => posToDOMRect(view, from, from),
+          replace(prefix, text) {
+            if (
+              editor.isDestroyed ||
+              editor.state.doc !== state.doc ||
+              !editor.state.selection.eq(state.selection) ||
+              !before.endsWith(prefix)
+            ) {
+              return;
+            }
+            view.dispatch(state.tr.insertText(text, from - prefix.length, from).scrollIntoView());
+            view.focus();
+          },
+        };
       },
       getMarkdown: () => last.current,
     }),

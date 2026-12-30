@@ -10,6 +10,7 @@ import type { Alignment, OverlaySide } from './props.js';
 import { Button } from './react.js';
 import type { Action } from './useAction.js';
 import { usePortal } from './usePortal.js';
+import { useSearch } from './useSearch.js';
 
 export type PopoverProps = {
   align?: Alignment;
@@ -150,12 +151,11 @@ export function KeyboardShortcuts({
   const label = labelProp === undefined ? m.shortcuts : labelProp;
   const title = titleProp === undefined ? m.keyboardShortcuts : titleProp;
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const visible = items.filter(
-    (item) =>
-      !searchable ||
-      (item.label + ' ' + item.keys).toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const { query, results, setQuery } = useSearch(items, {
+    getKeywords: (item) => [item.keys],
+    getLabel: (item) => item.label,
+  });
+  const visible = searchable ? results : items;
   return (
     <>
       <Button onClick={() => setOpen(true)}>{label}</Button>

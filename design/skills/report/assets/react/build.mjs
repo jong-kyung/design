@@ -12,6 +12,7 @@ const options = {
   envFile: false,
   logLevel: 'error',
   publicDir: false,
+  resolve: { dedupe: ['react', 'react-dom'] },
 };
 const temp = mkdtempSync(resolve('.report-'));
 try {

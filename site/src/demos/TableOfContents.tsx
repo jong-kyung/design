@@ -24,6 +24,7 @@ const route = [
     id: 'sunset',
     label: 'Sunset',
     level: 3,
+    markerColor: '#e9af22',
     text: 'Bring the camera to the end of the pier. The last ferry turns just as the mountain peaks catch the evening light.',
   },
   {

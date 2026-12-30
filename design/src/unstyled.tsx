@@ -4,6 +4,7 @@ export { NumberInput, type NumberInputProps } from './NumberInput.js';
 export { TextField, type TextFieldProps } from './TextField.js';
 export { Select, type SelectProps } from './Select.js';
 export { Switch, type SwitchProps } from './Forms.js';
+export { useSearch, type SearchOptions } from './useSearch.js';
 export { useAction, type Action } from './useAction.js';
 export { Avatar, type AvatarProps } from './Avatar.js';
 export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl.js';

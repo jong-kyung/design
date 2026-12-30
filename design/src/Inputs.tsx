@@ -7,6 +7,7 @@ import { Button, NumberInput } from './react.js';
 import { SearchInput } from './SearchInput.js';
 import { sliderStyle } from './slider.js';
 import { type ChangeHandler, useSelection } from './useAction.js';
+import { useSearch } from './useSearch.js';
 
 type Change<T> = { value: T } & ChangeHandler<T>;
 type Choice = { description?: ReactNode; disabled?: boolean; label: string; value: string };
@@ -64,11 +65,9 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const m = useMessages();
   const clearLabel = clearLabelProp === undefined ? m.clearSelection : clearLabelProp;
-  const [query, setQuery] = useState('');
+  const { query, results, setQuery } = useSearch(options, { getLabel: (item) => item.label });
   const { pending, select, value: selected } = useSelection(value, action, onChange);
-  const visible = options.filter(
-    (item) => !searchable || item.label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const visible = searchable ? results : options;
   const locked = selected.filter((id) =>
     options.some((option) => option.value === id && option.disabled),
   );

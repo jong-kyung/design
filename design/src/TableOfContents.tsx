@@ -11,14 +11,16 @@ import {
 
 export type TableOfContentsProps = {
   className?: string;
-  items: ReadonlyArray<{ id: string; label: string; level?: number }>;
+  items: ReadonlyArray<{ id: string; label: string; level?: number; markerColor?: string }>;
   label: string;
   onChange: (id: string) => void;
   value: string;
 };
 
 export function TableOfContents(props: TableOfContentsProps) {
-  return props.items.length > 1 ? <Contents {...props} /> : null;
+  return props.items.length > 1 || props.items.some((item) => item.markerColor) ? (
+    <Contents {...props} />
+  ) : null;
 }
 
 function Contents({ className, items, label, onChange, value }: TableOfContentsProps) {
@@ -154,7 +156,10 @@ function Contents({ className, items, label, onChange, value }: TableOfContentsP
         aria-label={label + ', ' + items[active].label}
         className="nkzw-contents-rail"
         onClick={(event) => {
-          if (event.detail === 0) {
+          const marker = (event.target as HTMLElement).dataset.nkzwMarker;
+          if (marker) {
+            onChange(marker);
+          } else if (event.detail === 0) {
             focus(active);
           } else if (mode === 'hover') {
             onChange(items[indexAt(event)].id);
@@ -165,12 +170,27 @@ function Contents({ className, items, label, onChange, value }: TableOfContentsP
           }
         }}
         onPointerEnter={(event) => {
+          if (
+            event.currentTarget.ownerDocument
+              .elementFromPoint(event.clientX, event.clientY)
+              ?.hasAttribute('data-nkzw-marker')
+          ) {
+            return;
+          }
           if (event.pointerType !== 'touch' && !event.buttons && mode !== 'list') {
             setMode('hover');
             setPreview(null);
           }
         }}
         onPointerMove={(event) => {
+          if (
+            event.pointerType !== 'touch' &&
+            mode === 'closed' &&
+            !event.buttons &&
+            !(event.target as HTMLElement).hasAttribute('data-nkzw-marker')
+          ) {
+            setMode('hover');
+          }
           if (event.pointerType !== 'touch' && mode === 'hover') {
             setPreview(indexAt(event));
           }
@@ -179,6 +199,24 @@ function Contents({ className, items, label, onChange, value }: TableOfContentsP
         type="button"
       >
         <span className="nkzw-contents-dot nkzw-round" />
+        {items.map(
+          (item, index) =>
+            item.markerColor && (
+              <span
+                aria-hidden="true"
+                className="nkzw-contents-dot nkzw-round"
+                data-nkzw-marker={item.id}
+                key={item.id}
+                style={
+                  {
+                    '--nkzw-contents-index': index,
+                    backgroundColor: item.markerColor,
+                  } as CSSProperties
+                }
+                title={item.label}
+              />
+            ),
+        )}
       </button>
       <div className="nkzw-contents-list" id={id} inert={!open} ref={list}>
         {items.map((item, i) => (

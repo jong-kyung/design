@@ -1147,8 +1147,8 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   TableOfContents: [
     [
       'items',
-      'readonly { id: string; label: string; level?: number }[]',
-      'Headings in reading order. The thread appears when there are at least two.',
+      'readonly { id: string; label: string; level?: number; markerColor?: string }[]',
+      'Headings in reading order. Set markerColor to keep a clickable dot visible at a heading.',
     ],
     ['value', 'string', 'ID of the current heading. Update it as the reader scrolls.'],
     [

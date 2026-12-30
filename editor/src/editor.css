@@ -156,7 +156,7 @@
   outline: 1px solid var(--nkzw-accent);
 }
 
-.nkzw-markdown-editor[data-empty] .nkzw-markdown-content::before {
+.nkzw-markdown-editor[data-empty] .nkzw-markdown-content:has(> p:only-child)::before {
   color: var(--nkzw-muted);
   content: attr(data-placeholder);
   float: left;

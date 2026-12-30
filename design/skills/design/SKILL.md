@@ -56,6 +56,8 @@ In Void, serve a static default from `public/og.png` and set the absolute public
 
 ## Choose an interaction
 
+Pair `SearchField` with `useSearch(items, { getLabel, getKeywords })` for inline results. Bind `query` and `setQuery` to the field and render `results`. It ranks word prefixes like `Typeahead`, then includes substring matches unless `substringFallback: false`. Use `Typeahead` for a suggestion popup and `Search` for structured filters.
+
 Start with the reader’s question. Prefer a number, table or simple chart when it answers the question directly. Add an interaction only when changing an input or inspecting the result teaches the reader something useful.
 
 Use the [optional interaction guide](interactions.md) for scrubbing inputs, linked charts, interactive equations, animated numbers, image comparisons, layers and collections. Import only the modules the task needs. Keep labels and controls steady while values change.

@@ -68,6 +68,14 @@
     background: var(--nkzw-accent-fill);
     box-shadow: 0 0 0 2px var(--nkzw-surface);
   }
+  .nkzw-contents-dot[data-nkzw-marker] {
+    pointer-events: auto;
+  }
+  .nkzw-contents-dot[data-nkzw-marker]::after {
+    content: '';
+    position: absolute;
+    inset: -3px -6px;
+  }
   .nkzw-contents-list {
     position: absolute;
     top: 0;

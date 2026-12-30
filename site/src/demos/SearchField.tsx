@@ -1,5 +1,4 @@
-import { SearchField } from '@nkzw/design';
-import { useState } from 'react';
+import { SearchField, useSearch } from '@nkzw/design';
 
 export function Demo({
   disabled,
@@ -12,10 +11,14 @@ export function Demo({
   label: string;
   people?: boolean;
 }) {
-  const [query, setQuery] = useState('');
-  const matches = (
-    people ? ['Mina Park', 'Alex Ito', 'Hana Lee'] : ['Apollo', 'Studio', 'Atlas']
-  ).filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()));
+  const {
+    query,
+    results: matches,
+    setQuery,
+  } = useSearch(
+    people ? ['Mina Park', 'Alex Ito', 'Hana Lee'] : ['Apollo Studio', 'Studio', 'Atlas'],
+    { getLabel: (name) => name },
+  );
   return (
     <div className="nkzw-stack" style={{ width: '100%' }}>
       <SearchField
