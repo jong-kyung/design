@@ -1220,3 +1220,17 @@ body {
   border-radius: var(--nkzw-panel-radius);
   border: 1px solid var(--nkzw-border);
 }
+.gallery:is([data-gallery='BottomSheet'], [data-gallery='Carousel'], [data-gallery='SwipeActions'])
+  .variant {
+  flex: 1 1 262px;
+  min-width: 0;
+}
+.demo:is([data-demo='BottomSheet'], [data-demo='Carousel'], [data-demo='SwipeActions']) {
+  width: 100%;
+  max-width: 390px;
+}
+.preview[data-demo='SwipeActions'] .nkzw-notification {
+  position: absolute;
+  top: var(--nkzw-space-12);
+  z-index: 1;
+}

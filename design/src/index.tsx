@@ -225,3 +225,7 @@ export {
   Tabs,
   type TabsProps,
 } from './Navigation.js';
+export { Carousel, type CarouselProps } from './Carousel.js';
+export { BottomSheet, type BottomSheetProps, type BottomSheetSnapPoint } from './BottomSheet.js';
+export { SwipeActions, type SwipeActionsProps, type SwipeAction } from './SwipeActions.js';
+import '#styles/mobile';

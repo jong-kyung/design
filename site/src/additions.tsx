@@ -3,8 +3,10 @@ import { CodeBlock } from '@nkzw/design/code-block';
 import { Header, Footer } from '@nkzw/design/site';
 import { Demo as AdaptiveSelectDemo } from './demos/AdaptiveSelect.js';
 import { Demo as AnimatedNumberDemo } from './demos/AnimatedNumber.js';
+import { Demo as BottomSheetDemo } from './demos/BottomSheet.js';
 import { Demo as BreadcrumbsDemo } from './demos/Breadcrumbs.js';
 import { Demo as CardStackDemo } from './demos/CardStack.js';
+import { Demo as CarouselDemo } from './demos/Carousel.js';
 import { Demo as ChangeChartDemo } from './demos/ChangeChart.js';
 import { Demo as CodeBlockDemo } from './demos/CodeBlock.js';
 import { Demo as ComparisonLensDemo } from './demos/ComparisonLens.js';
@@ -50,6 +52,7 @@ import { Demo as SliderDemo } from './demos/Slider.js';
 import { Demo as SortableTableDemo } from './demos/SortableTable.js';
 import { Demo as SplitButtonDemo } from './demos/SplitButton.js';
 import { Demo as StackedAreaDemo } from './demos/StackedArea.js';
+import { Demo as SwipeActionsDemo } from './demos/SwipeActions.js';
 import { Demo as TableOfContentsDemo } from './demos/TableOfContents.js';
 import { Demo as TabListDemo } from './demos/TabList.js';
 import { Demo as TabsDemo } from './demos/Tabs.js';
@@ -89,7 +92,6 @@ export const additions = {
     ],
     { minWidth: 128, previewWidth: 320 },
   ),
-
   AnimatedNumber: example(
     'AnimatedNumber',
     { duration: pick('auto', 0, 160, 320, 640), variant: pick('count', 'slide', 'fade') },
@@ -100,6 +102,19 @@ export const additions = {
       ['Fade', () => <AnimatedReading temperature />],
     ],
   ),
+  BottomSheet: example(
+    'BottomSheet',
+    { positions: pick('three', 'two'), sequential: false },
+    (props) => <BottomSheetDemo key={props.positions} {...props} />,
+    [
+      [
+        'Three stops',
+        () => <BottomSheetDemo initialPoint={0.5} positions="three" sequential={false} />,
+      ],
+      ['Two stops', { positions: 'two' }],
+    ],
+  ),
+
   Breadcrumbs: example(
     'Breadcrumbs',
     { nested: true, project: 'Studio' },
@@ -109,6 +124,7 @@ export const additions = {
       ['Section', {}],
     ],
   ),
+
   CardStack: example(
     'CardStack',
     { arrangement: pick('fan', 'deck', 'row'), controls: true, rowPreview: true },
@@ -117,6 +133,15 @@ export const additions = {
       ['Fan', { arrangement: 'fan' }],
       ['Deck', () => <CardStackDemo arrangement="deck" controls initialIndex={5} />],
       ['Row', () => <CardStackDemo arrangement="row" controls initialIndex={2} rowPreview />],
+    ],
+  ),
+  Carousel: example(
+    'Carousel',
+    { controls: false, layout: pick('peek', 'pages') },
+    (props) => <CarouselDemo {...props} />,
+    [
+      ['Card edges', {}],
+      ['Full pages', { controls: true, layout: 'pages' }],
     ],
   ),
   ChangeChart: example(
@@ -158,7 +183,6 @@ export const additions = {
       ['Split', { variant: 'split' }],
     ],
   ),
-
   DataGrid: example(
     'DataGrid',
     {
@@ -184,6 +208,7 @@ export const additions = {
       ],
     ],
   ),
+
   DataTable: example('DataTable', { download: true }, (props) => <DataTableDemo {...props} />, [
     ['With download', {}],
     [
@@ -281,7 +306,6 @@ export const additions = {
       ['Panorama', { expanded: true, variant: 'panorama' }],
     ],
   ),
-
   ExplodedView: example(
     'ExplodedView',
     {
@@ -296,6 +320,7 @@ export const additions = {
       ['Side by side', { variant: 'spread' }],
     ],
   ),
+
   FileUpload: example(
     'FileUpload',
     { accept: pick('all', 'images'), disabled: false, label: 'Drop a file here' },
@@ -775,6 +800,16 @@ export const additions = {
     [
       ['Two layers', {}],
       ['Three layers', { detail: true }],
+    ],
+  ),
+  SwipeActions: example(
+    'SwipeActions',
+    { direction: pick('both', 'left', 'right'), fullSwipe: false },
+    (props) => <SwipeActionsDemo {...props} />,
+    [
+      ['Swipe left', () => <SwipeActionsDemo direction="left" fullSwipe={false} preview />],
+      ['Swipe right', () => <SwipeActionsDemo direction="right" fullSwipe={false} preview />],
+      ['Both directions', {}],
     ],
   ),
   TableOfContents: example(

@@ -6,6 +6,7 @@ declare module 'vitest/browser' {
     dragSlider(label: string, fraction: number): Promise<void>;
     releaseSlider(): Promise<void>;
     setReducedMotion(reduce: boolean): Promise<void>;
+    swipeRow(from: number, to: number): Promise<void>;
   }
 }
 
@@ -13,6 +14,11 @@ export default defineConfig({
   // Scan the linked package before opening the browser, including imports reached through re-exports.
   optimizeDeps: {
     entries: ['tests/components/**/*.test.tsx', 'design/dist/index.js', 'editor/dist/code.js'],
+    include: [
+      '@nkzw/design > @base-ui/react/drawer',
+      '@phosphor-icons/react/CaretLeft',
+      '@phosphor-icons/react/CaretUp',
+    ],
   },
   resolve: { dedupe: ['react', 'react-dom'] },
   test: {
@@ -21,6 +27,16 @@ export default defineConfig({
       commands: {
         async setReducedMotion({ page }, reduce: boolean) {
           await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+        },
+        async swipeRow({ iframe, page }, from: number, to: number) {
+          const box = await iframe.locator('.nkzw-swipe').boundingBox();
+          if (!box) {
+            throw new Error('No swipe row');
+          }
+          await page.mouse.move(box.x + from * box.width, box.y + box.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(box.x + to * box.width, box.y + box.height / 2, { steps: 8 });
+          await page.mouse.up();
         },
         // Keep the real pointer captured so the test can inspect the preview before release.
         async dragSlider({ iframe, page }, label: string, fraction: number) {

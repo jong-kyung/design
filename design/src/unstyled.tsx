@@ -11,3 +11,6 @@ export { SegmentedControl, type SegmentedControlProps } from './SegmentedControl
 export { matches as matchesQuery } from './matches.js';
 export { TableOfContents, type TableOfContentsProps } from './TableOfContents.js';
 export { useCopiedState } from './useCopiedState.js';
+export { Carousel, type CarouselProps } from './Carousel.js';
+export { BottomSheet, type BottomSheetProps, type BottomSheetSnapPoint } from './BottomSheet.js';
+export { SwipeActions, type SwipeActionsProps, type SwipeAction } from './SwipeActions.js';

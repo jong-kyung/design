@@ -625,6 +625,7 @@ const examples = [
     Icon: CompassIcon,
     items: [
       additions.Tabs,
+      additions.Carousel,
       additions.TabList,
       additions.TableOfContents,
       additions.Breadcrumbs,
@@ -751,6 +752,7 @@ const examples = [
         ],
       ),
       additions.SplitButton,
+      additions.SwipeActions,
       example(
         'CopyButton',
         {
@@ -1156,6 +1158,7 @@ const examples = [
         ],
       ),
       additions.SideSheet,
+      additions.BottomSheet,
       example(
         'DropdownMenu',
         {

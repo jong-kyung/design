@@ -1,6 +1,7 @@
 import type { Accent, Shape } from '@nkzw/design';
 import { Box } from '@nkzw/design';
 import { CodeBlock } from '@nkzw/design/code-block';
+import alpineSource from './Alpine.tsx?raw';
 import { fateExamples } from './fate.js';
 import jpegSource from './jpeg.ts?raw';
 import lakeSource from './lake.tsx?raw';
@@ -24,12 +25,16 @@ export function exampleFiles({
   return [
     {
       code: code
+        .replaceAll("from '../Alpine.js'", "from './Alpine.js'")
         .replaceAll("from '../lake.js'", "from './lake.js'")
         .replaceAll("from '../jpeg.js'", "from './jpeg.js'"),
       name: name + 'Example.tsx',
     },
     ...(name === 'Button' || name === 'Dialog'
       ? [{ code: fateExamples[name], name: 'fate.tsx' }]
+      : []),
+    ...(name === 'Carousel' || name === 'BottomSheet'
+      ? [{ code: alpineSource, name: 'Alpine.tsx' }]
       : []),
     ...(name === 'ElasticBudget' ? [{ code: jpegSource, name: 'jpeg.ts' }] : []),
     ...(['DirectManipulation', 'SelectiveUndo', 'SharedFraming', 'ElasticBudget'].includes(name)

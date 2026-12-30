@@ -56,6 +56,10 @@ In Void, serve a static default from `public/og.png` and set the absolute public
 
 ## Choose an interaction
 
+On phones, use a horizontal strip for an ordered sequence like an hourly forecast. Keep the next item partly visible and tap an item to update details below. Use a table for comparisons across several columns. For a strip, use a flex row with `overflow-x: auto; scroll-snap-type: x proximity; gap: var(--nkzw-space-8)` and children with `flex: none; scroll-snap-align: start`. Let the browser handle momentum and vertical scrolling.
+
+Use `Carousel` for one slide at a time, `BottomSheet` for details over a map and `SwipeActions` for row shortcuts. Keep full swipes opt-in and reversible. Test both directions and make sure the page still scrolls vertically.
+
 Pair `SearchField` with `useSearch(items, { getLabel, getKeywords })` for inline results. Bind `query` and `setQuery` to the field and render `results`. It ranks word prefixes like `Typeahead`, then includes substring matches unless `substringFallback: false`. Use `Typeahead` for a suggestion popup and `Search` for structured filters.
 
 Start with the reader’s question. Prefer a number, table or simple chart when it answers the question directly. Add an interaction only when changing an input or inspecting the result teaches the reader something useful.

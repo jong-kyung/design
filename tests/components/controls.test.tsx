@@ -1,5 +1,8 @@
 import {
   AdaptiveSelect,
+  Carousel,
+  BottomSheet,
+  SwipeActions,
   Button,
   CopyButton,
   Dialog,
@@ -21,7 +24,7 @@ import { DirectManipulation } from '@nkzw/design/direct-manipulation';
 import { InteractiveEquation } from '@nkzw/design/interactive-equation';
 import { Header } from '@nkzw/design/site';
 import { TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/typeahead';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
@@ -635,4 +638,137 @@ test('each theme container owns its own backdrop', async ({ onTestFinished }) =>
   for (const backdrop of document.querySelectorAll('.nkzw-backdrop')) {
     expect(getComputedStyle(backdrop).visibility).toBe('visible');
   }
+});
+
+test('carousel hides navigation controls by default', ({ onTestFinished }) => {
+  onTestFinished(
+    mount(
+      <Carousel label="Resorts">
+        <span>One</span>
+        <span>Two</span>
+      </Carousel>,
+    ),
+  );
+  expect(document.querySelector('.nkzw-carousel-nav')).toBeNull();
+});
+
+test('carousel centers slides from the keyboard and exposes only the current slide', async ({
+  onTestFinished,
+}) => {
+  const changed = vi.fn();
+  onTestFinished(
+    mount(
+      <Carousel controls label="Resorts" onIndexChange={changed}>
+        <a href="#one">One</a>
+        <a href="#two">Two</a>
+        <a href="#three">Three</a>
+      </Carousel>,
+    ),
+  );
+  const strip = document.querySelector<HTMLElement>('.nkzw-carousel-strip')!;
+  strip.focus();
+  await userEvent.keyboard('{ArrowRight}');
+  const active = () => strip.querySelector('.nkzw-carousel-slide:not([inert])')?.textContent;
+  await expect.poll(active).toBe('Two');
+  expect(changed).toHaveBeenLastCalledWith(1);
+  expect(Math.abs(strip.scrollLeft * 2 - (strip.scrollWidth - strip.clientWidth))).toBeLessThan(2);
+  await userEvent.keyboard('{End}');
+  await expect.poll(active).toBe('Three');
+  await page.getByRole('button', { name: 'Previous item' }).click();
+  await expect.poll(active).toBe('Two');
+});
+
+function Sheet() {
+  const container = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={container} style={{ height: 400, position: 'relative' }}>
+      <BottomSheet
+        container={container}
+        dismissible={false}
+        modal={false}
+        snapPoints={['120px', 0.5, 1]}
+        title="Route"
+      >
+        Places
+      </BottomSheet>
+    </div>
+  );
+}
+const sheetHeight = () => {
+  const sheet = document.querySelector<HTMLElement>('.nkzw-bottom-sheet');
+  return sheet
+    ? sheet.closest('.nkzw-sheet-view')!.getBoundingClientRect().bottom -
+        sheet.getBoundingClientRect().top
+    : 0;
+};
+test('a persistent sheet mixes fixed and relative stops inside its own viewport', async ({
+  onTestFinished,
+}) => {
+  onTestFinished(mount(<Sheet />));
+  await expect.poll(sheetHeight).toBeCloseTo(120, 0);
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect.poll(sheetHeight).toBeCloseTo(200, 0);
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await expect.poll(sheetHeight).toBeCloseTo(400, 0);
+  await userEvent.keyboard('{Escape}');
+  await expect.element(page.getByRole('dialog', { name: 'Route' })).toBeVisible();
+});
+
+test('swipe actions reveal both edges and only commit the enabled full swipe', async ({
+  onTestFinished,
+}) => {
+  const read = vi.fn(),
+    archive = vi.fn();
+  onTestFinished(
+    mount(
+      <SwipeActions
+        end={[{ action: archive, label: 'Archive' }]}
+        fullSwipe="end"
+        label="Message actions"
+        start={[{ action: read, label: 'Read' }]}
+      >
+        Report
+      </SwipeActions>,
+    ),
+  );
+  await commands.swipeRow(0.1, 0.88);
+  await expect.element(page.getByRole('button', { name: 'Read' })).toBeVisible();
+  expect(read).not.toHaveBeenCalled();
+  await page.getByRole('button', { name: 'Read' }).click();
+  await expect.poll(() => read.mock.calls.length).toBe(1);
+  await commands.swipeRow(0.9, 0.1);
+  await expect.poll(() => archive.mock.calls.length).toBe(1);
+  await page.getByRole('button', { name: 'Message actions' }).click();
+  await page.getByRole('menuitem', { name: 'Read' }).click();
+  await expect.poll(() => read.mock.calls.length).toBe(2);
+});
+
+function Inbox() {
+  const [archived, setArchived] = useState(false);
+  return (
+    <>
+      <SwipeActions
+        collapsed={archived}
+        defaultOpen="end"
+        end={[{ action: () => setArchived(true), label: 'Archive' }]}
+      >
+        Snow report
+      </SwipeActions>
+      <Button onClick={() => setArchived(false)}>Undo</Button>
+    </>
+  );
+}
+
+test('swipe archive collapses the row and undo restores its height', async ({ onTestFinished }) => {
+  await enableMotion();
+  onTestFinished(mount(<Inbox />));
+  const row = document.querySelector<HTMLElement>('.nkzw-swipe')!;
+  const height = row.offsetHeight;
+  expect(height).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Archive' }).click();
+  await expect.poll(() => row.inert).toBe(true);
+  await expect.poll(() => row.offsetHeight).toBe(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => row.offsetHeight).toBe(height);
+  expect(row.inert).toBe(false);
 });

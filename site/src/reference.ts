@@ -201,6 +201,45 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['variant', 'soft | outline', 'Defaults to soft.'],
     action,
   ],
+  BottomSheet: [
+    [
+      'title, summary',
+      'ReactNode',
+      'The title and optional summary remain in the draggable header.',
+    ],
+    ['children', 'ReactNode', 'Scrollable sheet content.'],
+    [
+      'open, onOpenChange',
+      'boolean, (open: boolean) => void',
+      'Control visibility or mount the sheet open by default.',
+    ],
+    [
+      'snapPoints',
+      'readonly BottomSheetSnapPoint[]',
+      'List heights in ascending order. Fractions of the viewport, pixels and rem units can mix. Defaults to [0.25, 0.5, 1].',
+    ],
+    [
+      'snapPoint, onSnapPointChange',
+      'BottomSheetSnapPoint, (point: BottomSheetSnapPoint) => void',
+      'Control the active height or start at the first stop.',
+    ],
+    [
+      'snapToSequentialPoints',
+      'boolean',
+      'Require one swipe per stop instead of letting a flick skip stops.',
+    ],
+    [
+      'modal, dismissible',
+      'boolean',
+      'Both default to true. Turn both off for a persistent map panel.',
+    ],
+    [
+      'container',
+      'HTMLElement | RefObject<HTMLElement | null>',
+      'Use a positioned container to size the sheet to part of a page.',
+    ],
+    ['className', 'string', 'Style the sheet panel.'],
+  ],
   Box: [
     ['as', 'div | aside | article | section', 'Choose the semantic container for the content.'],
   ],
@@ -273,6 +312,27 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['controls', 'boolean', 'Show the caption and previous and next buttons.'],
     ['rowPreview', 'boolean', 'Set to false to show only the thumbnail strip in row mode.'],
   ],
+
+  Carousel: [
+    ['children', 'ReactNode', 'Each child is one slide.'],
+    ['label', 'string', 'Accessible name for the collection.'],
+    [
+      'layout',
+      'peek | pages',
+      'Peek shows a sliver of the next slide. Pages fills the frame and stops at each slide.',
+    ],
+    [
+      'controls',
+      'boolean',
+      'Show previous and next buttons and the current position. Off by default.',
+    ],
+    [
+      'onIndexChange',
+      '(index: number) => void',
+      'Receive the zero-based index as a slide reaches the center.',
+    ],
+    ['className', 'string', 'Style the outer container.'],
+  ],
   ChangeChart: [
     ...chart,
     [
@@ -282,7 +342,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['lowerIsBetter', 'boolean', 'Highlight decreases as improvements by default.'],
   ],
-
   ChangeCount: [
     ['additions', 'number · required', 'Number added. Pass an unsigned count.'],
     ['deletions', 'number · required', 'Number removed. The component supplies the minus sign.'],
@@ -671,6 +730,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Render content over the backdrop with optional swatches, empty until sampling succeeds.',
     ],
   ],
+
   InteractiveEquation: [
     ['name', 'string', 'Name the calculated result.'],
     ['axis', 'string', 'Name the adjustable input.'],
@@ -697,7 +757,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['searchable', 'boolean', 'Filter the shortcut list by command or keys.'],
   ],
-
   LineChart: trend,
   LinkedExploration: [
     ['labels', 'readonly string[]', 'Share at least two sample labels across all charts.'],
@@ -803,6 +862,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['icon', 'ReactNode', 'Replace the default icon for this tone.'],
   ],
+
   Notice: [
     ['title', 'string', 'Short description of the current state.'],
     ['children', 'ReactNode', 'Message or recovery steps.'],
@@ -832,7 +892,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     action,
     ['actionLabel', 'string', 'Required with action, for example Refresh.'],
   ],
-
   NumberInput: [
     [
       'value, defaultValue',
@@ -1136,6 +1195,32 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Stack: flex,
   StackedArea: trend,
+  SwipeActions: [
+    [
+      'collapsed',
+      'boolean',
+      'Keep the row mounted and set collapsed after archive or delete. Clear it to animate undo.',
+    ],
+    ['defaultOpen', 'start | end', 'Reveal one set of actions on mount.'],
+    ['children', 'ReactNode', 'The row content. Swipe or use the actions menu.'],
+    [
+      'start, end',
+      'readonly SwipeAction[]',
+      'In a left-to-right layout, swipe right to reveal start and left to reveal end. Omit either side to disable it.',
+    ],
+    [
+      'action',
+      '() => void | Promise<void>',
+      'Each action needs a label and a handler. Optional fields include icon, disabled and tone (accent, success, warning or danger).',
+    ],
+    [
+      'fullSwipe',
+      'start | end | both',
+      'Opt in to running the first action on release beyond the threshold. Use only for reversible changes.',
+    ],
+    ['label', 'string', 'Accessible name for the row menu.'],
+    ['className', 'string', 'Style the row.'],
+  ],
   Switch: [
     ...toggle,
     [
