@@ -12,8 +12,14 @@ async function checkExports(folder) {
     const specifier = manifest.name + subpath.slice(1);
     assert.ok(!subpath.includes('*'), specifier);
     const css = subpath.endsWith('.css');
-    const target = entry.default;
-    assert.match(target, /^\.\/dist\//);
+    const server = specifier === '@nkzw/design/mockup-server';
+    const target = server ? entry.node : entry.default;
+    if (server) {
+      assert.equal(entry.default, undefined);
+      assert.equal(target, './scripts/mockup.js');
+    } else {
+      assert.match(target, /^\.\/dist\//);
+    }
     const url = new URL(target, root);
     assert.equal(import.meta.resolve(specifier), url.href);
     await access(url);

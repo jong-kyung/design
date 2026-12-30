@@ -648,3 +648,20 @@ test('source recognizes the physical line-end shortcut on an Option keyboard lay
   await userEvent.keyboard('!');
   expect(ref.current!.getMarkdown()).toBe('one!\ntwo!\n');
 });
+
+test('source completion replaces only the prefix at the caret', async ({ onTestFinished }) => {
+  const ref = createRef<MarkdownEditorHandle>();
+  onTestFinished(mount(<MarkdownSource aria-label="Note" ref={ref} value="See ~/D." />));
+  await page.getByRole('textbox', { name: 'Note' }).click();
+  ref.current!.focus({ defaultSelection: 'rootEnd' });
+  await userEvent.keyboard('{ArrowLeft}');
+  const caret = ref.current!.getCaret()!;
+  expect(caret.before).toBe('See ~/D');
+  expect(caret.atBlockEnd).toBe(false);
+  expect(caret.bounds().height).toBeGreaterThan(0);
+  caret.replace('~/D', '~/Downloads');
+  caret.replace('~/D', 'invalid');
+  expect(ref.current!.getMarkdown()).toBe('See ~/Downloads.');
+  await key('z');
+  expect(ref.current!.getMarkdown()).toBe('See ~/D.');
+});

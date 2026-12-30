@@ -26,6 +26,8 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
       await page.setViewportSize(original);
     }
   }
+  const entries = () => page.evaluate(() => JSON.parse(document.body.dataset.entries ?? '{}'));
+  await expect.poll(entries).toEqual({ Saved: {}, Search: {} });
   await expect(page.locator('.mock-tile .nkzw-review-badge')).toHaveCount(2);
   await expect(page.locator('.mock-tile[data-picked="true"]')).toHaveCount(0);
   await page.keyboard.press('?');
@@ -66,6 +68,9 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await button('Add note').last().click();
   const saved = page.getByRole('dialog').getByRole('textbox', { name: 'Notes on saved' });
   await saved.fill('Other note');
+  await expect
+    .poll(async () => page.evaluate(() => JSON.parse(document.body.dataset.entries).Saved.note))
+    .toBe('Other note');
   await page.keyboard.press('Escape');
   await button('Open A · Rows').first().click();
   await button('Edit note').click();

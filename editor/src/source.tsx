@@ -151,6 +151,47 @@ export function MarkdownSource(input: MarkdownSourceProps) {
         }
         editor.focus();
       },
+      getCaret() {
+        const editor = view.current;
+        if (!editor?.hasFocus) {
+          return;
+        }
+        const { state } = editor;
+        const { empty, head } = state.selection.main;
+        if (!empty || state.selection.ranges.length !== 1) {
+          return;
+        }
+        const line = state.doc.lineAt(head);
+        const before = state.sliceDoc(line.from, head);
+        return {
+          atBlockEnd: head === line.to,
+          before,
+          bounds: () => {
+            const { bottom, left, right, top } =
+              editor.coordsAtPos(head) ?? editor.dom.getBoundingClientRect();
+            return new DOMRect(left, top, right - left, bottom - top);
+          },
+          replace(prefix, text) {
+            if (
+              view.current !== editor ||
+              editor.state.doc !== state.doc ||
+              !editor.state.selection.eq(state.selection) ||
+              state.readOnly ||
+              !before.endsWith(prefix)
+            ) {
+              return;
+            }
+            const from = head - prefix.length;
+            editor.dispatch({
+              changes: { from, insert: text, to: head },
+              scrollIntoView: true,
+              selection: { anchor: from + state.toText(text).length },
+              userEvent: 'input.complete',
+            });
+            editor.focus();
+          },
+        };
+      },
       getMarkdown: () => view.current?.state.sliceDoc() ?? '',
     }),
     [],

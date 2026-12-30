@@ -63,6 +63,8 @@ export type MockupWorkspaceProps = {
   endpoint?: string;
   /** Destination fragment for routers that mount the review before updating the URL. */
   initialHash?: string;
+  /** Receive the current revision’s choices, notes and comments, keyed by decision ID. */
+  onReviewChange?: (entries: Readonly<Records>) => void;
   render: (props: {
     choices: Readonly<Record<string, string>>;
     decision: string;
@@ -242,6 +244,7 @@ function Workspace({
   embedded = false,
   endpoint,
   initialHash,
+  onReviewChange,
   render,
   renderChoices,
   review,
@@ -262,6 +265,21 @@ function Workspace({
   ];
   const { loading, problem, records, store, warning } = useReviewStore(review, endpoint, embedded);
   const { choices, exportData, rows, summary } = summarize(review, records, m);
+  const lastReview = useRef<string>(undefined);
+  useEffect(() => {
+    if (loading || !onReviewChange) {
+      return;
+    }
+    const entries = Object.fromEntries(
+      review.decisions.map(({ id, revision }) => [id, records[id + '/' + revision] ?? {}]),
+    );
+    // An embedded host may pass a new callback on every render.
+    const key = JSON.stringify([review.decisions.map(({ revision }) => revision), entries]);
+    if (lastReview.current !== key) {
+      lastReview.current = key;
+      onReviewChange(entries);
+    }
+  }, [lastReview, loading, onReviewChange, records, review.decisions]);
   const [view, setView] = useState(() => readView(review, embedded, initialHash));
   const [panel, dialog] = useState<'' | 'shortcuts' | 'decisions' | 'notes' | 'discard'>('');
   const [compact, narrow] = useState(false);

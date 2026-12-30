@@ -10,6 +10,9 @@ const screens = natural
     : ['Search', 'Saved'];
 createRoot(document.getElementById('root')!).render(
   <MockupWorkspace
+    onReviewChange={(entries) => {
+      document.body.dataset.entries = JSON.stringify(entries);
+    }}
     render={({ decision, variant }) =>
       natural ? (
         <p>{(decision + ' books in ' + variant + '. ').repeat(decision.length)}</p>
