@@ -28,7 +28,7 @@
 .nkzw-markdown-source-editor .cm-editor .cm-scroller {
   container: markdown-source / inline-size;
   font: 400 1em/1.5 var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
-  font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
+  font-variant-ligatures: var(--nkzw-ligatures, none);
   letter-spacing: normal;
   overflow: auto;
   overscroll-behavior-x: contain;

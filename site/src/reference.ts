@@ -823,7 +823,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'auto | inline | hanging',
       'Auto moves heading markers into the margin only when the editor has room.',
     ],
-    ligatures,
+    ['ligatures', 'boolean', 'Defaults to off for source text unless enabled by a parent.'],
     ['value', 'string', 'Initial Markdown or a replacement supplied by the host.'],
     [
       'onChange',

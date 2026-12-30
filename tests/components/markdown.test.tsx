@@ -349,7 +349,7 @@ test('source and code share line spacing and native font smoothing', async ({ on
           } as React.CSSProperties
         }
       >
-        <MarkdownSource aria-label="Markdown" value="Note" />
+        <MarkdownSource aria-label="Markdown" value={'.. '} />
         <CodeEditor aria-label="Code" filename="note.txt" value="Note" />
       </div>,
     ),
@@ -360,6 +360,9 @@ test('source and code share line spacing and native font smoothing', async ({ on
     const style = getComputedStyle(editor.element());
     expect(style.fontSize).toBe('14px');
     expect(style.lineHeight).toBe('21px');
+    if (name === 'Markdown') {
+      expect(style.fontVariantLigatures).toBe('none');
+    }
     if (CSS.supports('-webkit-font-smoothing', 'auto')) {
       expect(style.getPropertyValue('-webkit-font-smoothing')).toBe('auto');
     }
