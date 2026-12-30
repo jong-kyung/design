@@ -5,6 +5,14 @@ description: Build a working React experiment with Apollo that lets a reader tes
 
 Follow the [design defaults](../design/SKILL.md). Read the [writing guide](../design/writing.md) before drafting any copy, including chart labels. Use [$mockup](../mockup/SKILL.md) for a design review with recorded choices. Answer simple lookups directly and honor explicit requests for static documents.
 
+## When comparing solutions
+
+Start with the decision in the reader’s words. For each independent choice, give competing solutions stable IDs and letters A, B, C in original order. Use the same letters and names in chat, results and copied plans. Name the action and what changes (“Refresh only the edited row” instead of “Stable rows”). Leave scenarios, measurements, implementation steps and reports without competing solutions unlettered.
+
+Recommend one solution up front. State the deciding observation, the cost compared with the strongest alternative and what would change your mind. Distinguish measurements from assumptions. If the evidence is tied, explain the tie and propose the smallest test that would settle it.
+
+Use the scaffold’s [OptionLabel](assets/OptionLabel.tsx) from the [comparison example](assets/comparison.tsx). Pass the original zero-based index, name and a reason only for the recommendation. This renders the same accent star as mockups. Keep the reason visible in the report too. Inspecting an alternative never changes the advice or records approval. Recompute conditional advice only when the underlying assumptions change.
+
 ## Build the experiment first
 
 Start with the decision, a credible alternative and the evidence that could change your mind. Choose an action the reader can take and the specific consequence they should see. Design that interaction before looking at examples. Build it before writing the explanation.
@@ -65,6 +73,8 @@ Use a [live app](references/live.md) for fresh server data or shared persistence
 ## Verify before handoff
 
 Read the rendered report as a conversation with the person who asked. Start with what you would do and the concrete reason. Name sections after the question they answer. “Experiment”, “Evidence” and “Handoff” describe how to build a report and rarely help a reader navigate one. Cut any sentence that just narrates the controls.
+
+Keep comparison labels at body size. Use Apollo’s default density and typography. Use SegmentedControl for short labels that fit and AdaptiveSelect when width varies. Scope styles to your own elements. Broad label, input or button rules can shift the controls inside Apollo components. Check the longest label and final option at the actual embedded width, including after resizing. Verify the star, letters, explanation and copied plan agree.
 
 Open the built file offline. Follow the [demo checks](../design/SKILL.md#build-a-demo) at desktop and phone widths. Hide the prose mentally. Can you perform the task and see what changes in the interface, diagram, allocation or plan? Navigation, filtering, swapping static tables and revealing more text alone do not qualify.
 

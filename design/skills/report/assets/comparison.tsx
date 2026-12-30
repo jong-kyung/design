@@ -3,6 +3,7 @@ import { InteractiveEquation } from '@nkzw/design/interactive-equation';
 import { ReportWorkspace } from '@nkzw/design/report-workspace';
 import { Scrubber } from '@nkzw/design/scrubber';
 import { useState } from 'react';
+import { OptionLabel } from './OptionLabel.js';
 
 export const title = 'Search latency';
 const samples = Array.from({ length: 101 }, (_, i) => i);
@@ -13,10 +14,10 @@ export default function Report() {
   const saving = direct - cached(hits);
   const decision =
     saving > 0
-      ? 'Cache the results to save ' + saving + ' ms per search.'
+      ? 'B · Cache results to save ' + saving + ' ms per search.'
       : saving === 0
-        ? 'Both take 120 ms, so skip the additional storage.'
-        : 'Search directly to save ' + -saving + ' ms per search.';
+        ? 'A · Search directly. Both take 120 ms and caching requires storage.'
+        : 'A · Search directly to save ' + -saving + ' ms per search.';
   return (
     <ReportWorkspace
       onReset={() => set(60)}
@@ -25,6 +26,7 @@ export default function Report() {
           content: (
             <>
               <Box className="nkzw-stack">
+                <strong aria-live="polite">{decision}</strong>
                 <div className="nkzw-row nkzw-between">
                   <span>
                     Serve{' '}
@@ -42,9 +44,12 @@ export default function Report() {
                 <Grid style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
                   {[direct, cached(hits)].map((value, i) => (
                     <div className="nkzw-stack" key={i}>
-                      <strong>
-                        {i ? 'With cache' : 'Direct'} · {value} ms
-                      </strong>
+                      <OptionLabel
+                        index={i}
+                        name={i ? 'Cache results' : 'Search directly'}
+                        reason={i === (saving > 0 ? 1 : 0) ? decision : undefined}
+                      />
+                      <span>{value} ms per search</span>
                       <div
                         aria-hidden="true"
                         style={{ display: 'grid', gap: 4, gridTemplateColumns: 'repeat(10,1fr)' }}
@@ -70,19 +75,14 @@ export default function Report() {
                     </div>
                   ))}
                 </Grid>
-                <strong aria-live="polite">{decision}</strong>
               </Box>
             </>
           ),
           description:
-            'Change the number of hits and compare the same hundred searches with and without a cache.',
+            'In this simulation, caching costs extra storage and only saves time when more than 20 of 100 searches hit the cache.',
           id: 'compare',
           label: 'Compare',
-          title: (
-            <>
-              Cache above a <em>20% hit rate</em>
-            </>
-          ),
+          title: <>Should we cache search results?</>,
         },
         {
           content: (

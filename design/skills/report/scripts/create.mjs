@@ -16,6 +16,7 @@ export function createReport([folder, example, ...rest]) {
   }
   mkdirSync(target, { recursive: true });
   cpSync(join(assets, 'react'), target, { recursive: true });
+  cpSync(join(assets, 'OptionLabel.tsx'), join(target, 'OptionLabel.tsx'));
   if (example) {
     cpSync(join(assets, example + '.tsx'), join(target, 'Report.tsx'));
   }
