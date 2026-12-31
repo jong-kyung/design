@@ -11,10 +11,11 @@ export const siteUrl = site.url.replace(/\/$/, '');
 const base = new URL(siteUrl).pathname.replace(/\/$/, '');
 const pageHref = (slug: string) => base + (slug === slugs[0] ? '/' : `/${slug}/`);
 
-// A code block closes with a fence of the same character that is at least as long.
-const codeBlock = String.raw`^[ \t>]*(([\`~])\2{2,})(?!\2)[^]*?(?:^[ \t>]*\1\2*[ \t]*$|$(?![^]))`;
+type Groups = Record<string, string | undefined>;
 
-// Drop formatting that would show up as text in headings, titles and search results.
+// A code block closes with a fence of the same character that is at least as long.
+const codeBlock = String.raw`^[ \t>]*(?<fence>(?<mark>[\`~])\k<mark>{2,})(?!\k<mark>)[^]*?(?:^[ \t>]*\k<fence>\k<mark>*[ \t]*$|$(?![^]))`;
+
 const plainText = (markdown: string) =>
   markdown
     .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -39,10 +40,11 @@ export function resolveLinks(
   return markdown.replaceAll(
     new RegExp(
       codeBlock +
-        String.raw`|\`[^\`\n]+\`|(\]\(|^\[[^\]\n]+\]:[ \t]+)(?:(?:\.\/)?([^\s#/:)][^\s#:)]*)\.md(?=[\s#)]|$)|\/)`,
+        String.raw`|\`[^\`\n]+\`|(?<start>\]\(|^\[[^\]\n]+\]:[ \t]+)(?:(?:\.\/)?(?<slug>[^\s#/:)][^\s#:)]*)\.md(?=[\s#)]|$)|\/)`,
       'gm',
     ),
-    (match, _fence, _mark, start?: string, slug?: string) => {
+    (match, ...args) => {
+      const { slug, start }: Groups = args.at(-1);
       if (!start) {
         return match;
       }
@@ -58,8 +60,9 @@ export function splitSections(source: string) {
   // Sections render on their own, so each one needs the link and footnote definitions it uses.
   const definitions: Array<[label: string, definition: string]> = [];
   const markdown = source.replaceAll(
-    new RegExp(codeBlock + String.raw`|^(\[[^\]\n]+\]):.*(?:\n+[ \t]+\S.*)*`, 'gm'),
-    (match, _fence, _mark, label?: string) => {
+    new RegExp(codeBlock + String.raw`|^(?<label>\[[^\]\n]+\]):.*(?:\n+[ \t]+\S.*)*`, 'gm'),
+    (match, ...args) => {
+      const { label }: Groups = args.at(-1);
       if (!label) {
         return match;
       }
@@ -75,12 +78,16 @@ export function splitSections(source: string) {
   };
   const headings = [
     ...markdown.matchAll(
-      new RegExp(codeBlock + String.raw`|^<details[^]*?^<\/details>|^(#{2,3}) (.+)$`, 'gm'),
+      new RegExp(
+        codeBlock + String.raw`|^<details[^]*?^<\/details>|^(?<marks>#{2,3}) (?<title>.+)$`,
+        'gm',
+      ),
     ),
-  ].filter((match) => match[3]);
+  ].filter((match) => match.groups?.title);
   const ids = new Set(['root', 'docs-navigation']);
   const sections = headings.map((heading, index) => {
-    const label = plainText(heading[4]);
+    const { marks, title } = heading.groups!;
+    const label = plainText(title);
     const name =
       label
         .toLowerCase()
@@ -95,7 +102,7 @@ export function splitSections(source: string) {
       body: complete(heading.index + heading[0].length, headings[index + 1]?.index),
       id,
       label,
-      level: heading[3].length,
+      level: marks.length,
     };
   });
   return { intro: complete(0, headings[0]?.index), sections };

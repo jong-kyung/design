@@ -30,7 +30,6 @@ export default function Outline({ sections }: Pick<Page, 'sections'>) {
               window.location.hash = id;
             }}
             persistent
-            side="left"
             value={active}
           />
         </>

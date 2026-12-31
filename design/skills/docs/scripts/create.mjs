@@ -1,6 +1,5 @@
 import { cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 export function createDocs([folder, ...rest]) {
   if (!folder || rest.length) {
@@ -10,7 +9,7 @@ export function createDocs([folder, ...rest]) {
   if (existsSync(target) && readdirSync(target).length) {
     throw new Error('Choose an empty docs directory.');
   }
-  cpSync(fileURLToPath(new URL('../assets/react/', import.meta.url)), target, { recursive: true });
+  cpSync(new URL('../assets/react/', import.meta.url), target, { recursive: true });
   const manifest = {
     dependencies: {
       '@nkzw/design': 'latest',

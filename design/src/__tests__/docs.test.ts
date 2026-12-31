@@ -36,7 +36,7 @@ test('resolves links outside code and rejects missing pages', () => {
     '~~~md\n[a](./missing.md)\n~~~',
     '```md\n[a](./missing.md)\n`````',
   ]) {
-    expect(resolve(code)).toBe(code);
+    expect(resolve(code + '\n\n[b](./writing.md)')).toBe(code + '\n\n[b](/help/v2/writing/)');
   }
   expect(resolve('[a][b]\n\n[b]: ./writing.md')).toBe('[a][b]\n\n[b]: /help/v2/writing/');
   expect(resolve('[a](https://example.com/a.md)')).toBe('[a](https://example.com/a.md)');
