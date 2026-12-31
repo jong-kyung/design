@@ -704,14 +704,20 @@ export async function checkControls(page, slug) {
       await demo.locator('.nkzw-file-label').waitFor();
       await chooseProperty(props, 'Files', 'plain');
       const block = demo.locator('.nkzw-code-block');
-      const [top, bottom, gap] = await block.evaluate((node) => {
+      const [top, bottom, gap, offset] = await block.evaluate((node) => {
         const outer = node.getBoundingClientRect();
         const code = node.querySelector('code').getBoundingClientRect();
         const copy = node.querySelector('.nkzw-copy').getBoundingClientRect();
-        return [code.top - outer.top, outer.bottom - code.bottom, copy.left - code.right];
+        return [
+          code.top - outer.top,
+          outer.bottom - code.bottom,
+          copy.left - code.right,
+          (copy.top + copy.bottom - outer.top - outer.bottom) / 2,
+        ];
       });
       assert.ok(Math.abs(top - bottom) < 4 && top <= 22, 'Plain code has balanced padding');
       assert.ok(gap >= 0, 'The copy button has its own space');
+      assert.ok(Math.abs(offset) < 1, 'The copy button is centered on a single line');
       await demo.getByRole('button', { name: 'Copy code' }).click();
       assert.equal(await page.evaluate(() => window.copied), 'const title = "Studio";');
       break;

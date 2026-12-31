@@ -131,6 +131,7 @@ export function CodeBlock(
         className="nkzw-code-block"
         data-nkzw-ligatures={props.ligatures}
         data-plain={!name || undefined}
+        data-single-line={(!name && /^[^\r\n]*(?:\r?\n)?$/.test(code)) || undefined}
       >
         <div className="nkzw-code-toolbar">
           {name && <FileLabel name={name} />}

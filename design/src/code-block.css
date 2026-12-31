@@ -128,3 +128,7 @@
     gap: var(--nkzw-space-4);
   }
 }
+.nkzw-code-block[data-plain][data-single-line] .nkzw-code-toolbar {
+  align-self: center;
+  padding-block: 0;
+}
