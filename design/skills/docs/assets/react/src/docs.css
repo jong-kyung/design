@@ -7,14 +7,12 @@ body {
   margin: 0;
 }
 .docs-shell {
-  background: var(--nkzw-canvas);
-  color: var(--nkzw-text);
   font: 400 16px/1.65 var(--nkzw-font);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
-.docs-shell :is(h1, h2, h3, p) {
+:where(.docs-shell) :is(h1, h2, h3, p) {
   margin: 0;
 }
 .docs {

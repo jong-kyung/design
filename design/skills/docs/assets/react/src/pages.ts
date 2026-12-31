@@ -57,7 +57,6 @@ export function resolveLinks(
 }
 
 export function splitSections(source: string) {
-  // Sections render on their own, so each one needs the link and footnote definitions it uses.
   const definitions: Array<[label: string, definition: string]> = [];
   const markdown = source.replaceAll(
     new RegExp(codeBlock + String.raw`|^(?<label>\[[^\]\n]+\]):.*(?:\n+[ \t]+\S.*)*`, 'gm'),

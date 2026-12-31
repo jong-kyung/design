@@ -1,6 +1,7 @@
 import { SearchField, useSearch } from '@nkzw/design';
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { chapters } from '../docs.config.ts';
 import { pages } from './pages.ts';
 
@@ -35,9 +36,8 @@ export default function Sidebar({ path }: { path: string }) {
         !event.defaultPrevented
       ) {
         event.preventDefault();
-        setOpen(true);
-        // Wait for the menu to open on narrow screens.
-        requestAnimationFrame(() => input.current?.focus());
+        flushSync(() => setOpen(true));
+        input.current?.focus();
       }
     }
     window.addEventListener('keydown', focusSearch);
@@ -83,13 +83,7 @@ export default function Sidebar({ path }: { path: string }) {
         }}
         ref={nav}
       >
-        <SearchField
-          aria-keyshortcuts="Meta+K Control+K"
-          label="Search the docs"
-          onChange={setQuery}
-          ref={input}
-          value={query}
-        />
+        <SearchField label="Search the docs" onChange={setQuery} ref={input} value={query} />
         {query.trim() ? (
           <div className="docs-results">
             {results.map(({ href, label, title }) => (

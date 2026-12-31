@@ -21,7 +21,7 @@ test('renders every docs page with its own head and working links', () => {
   expect(home).toContain('<title>Getting started · My docs</title>');
   expect(home).toContain('href="/writing/#start-with-a-description"');
   expect(files.get('writing/index.html')).toContain('id="start-with-a-description"');
-  expect(files.get('404.html')).toContain('Page not found');
+  expect(files.get('404.html')).toContain('<h1>Page not found</h1>');
   expect(files.get('llms.txt')).toContain('(https://example.com/writing.md): Link pages');
   expect(files.get('index.md')).toContain('(https://example.com/writing.md#start-with');
 });
