@@ -131,6 +131,51 @@ test('a colored contents marker jumps directly to its entry', async ({ onTestFin
   expect(select).toHaveBeenCalledWith('review');
 });
 
+test.for(['default', 'left', 'right'] as const)(
+  'persistent contents position the track correctly (%s)',
+  async (side, { onTestFinished }) => {
+    const select = vi.fn();
+    const items = [
+      { id: 'first', label: 'A long heading that needs more than one line' },
+      { id: 'last', label: 'Summary', level: 3 },
+    ];
+    onTestFinished(
+      mount(
+        <div style={{ width: 180 }}>
+          <TableOfContents
+            items={items}
+            label="Outline"
+            onChange={select}
+            persistent
+            side={side === 'default' ? undefined : side}
+            value="last"
+          />
+          <button type="button">Outside</button>
+        </div>,
+      ),
+    );
+    const nav = page.getByRole('navigation', { name: 'Outline' }).element();
+    const row = page.getByRole('button', { name: 'Summary' });
+    await expect.element(row).toHaveAttribute('aria-current', 'location');
+    const dot = () => getComputedStyle(nav, '::after');
+    await expect
+      .poll(() =>
+        Math.abs(
+          Number.parseFloat(dot().top) + nav.getBoundingClientRect().top - center(row.element()),
+        ),
+      )
+      .toBeLessThan(1);
+    expect(Number.parseFloat(dot().left) < nav.clientWidth / 2).toBe(side !== 'right');
+    await row.click();
+    expect(select).toHaveBeenCalledWith('last');
+    await userEvent.keyboard('{ArrowUp}');
+    await expect.element(page.getByRole('button', { name: /A long heading/ })).toHaveFocus();
+    await page.getByRole('button', { name: 'Outside' }).click();
+    await userEvent.keyboard('{Escape}');
+    await expect.element(row).toBeVisible();
+  },
+);
+
 test('an overflowing table of contents aligns its dot and click targets with visible rows', async ({
   onTestFinished,
 }) => {

@@ -69,16 +69,18 @@ const highlights = route.filter(({ id }) =>
   ['coast', 'lunch', 'port', 'sunset', 'home'].includes(id),
 );
 
-export function Demo({ longNote }: { longNote: boolean }) {
+type Options = { persistent: boolean; side: 'default' | 'left' | 'right' };
+
+export function Demo({ longNote, persistent, side }: Options & { longNote: boolean }) {
   const sections = longNote ? route : highlights;
-  return <Note key={sections.length} sections={sections} />;
+  return <Note key={sections.length} persistent={persistent} sections={sections} side={side} />;
 }
 
-function Note({ sections }: { sections: typeof route }) {
+function Note({ persistent, sections, side }: Options & { sections: typeof route }) {
   const document = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(sections[0].id);
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
+    <div style={{ display: 'flex', gap: 12, position: 'relative', width: '100%' }}>
       <div
         onScroll={({ currentTarget: el }) => {
           const bottom = el.scrollHeight - el.scrollTop - el.clientHeight <= 10;
@@ -92,11 +94,14 @@ function Note({ sections }: { sections: typeof route }) {
         }}
         ref={document}
         style={{
+          flex: 1,
           height: 232,
+          minWidth: 0,
           overflowY: 'auto',
           overscrollBehavior: 'contain',
           paddingBottom: 112,
-          paddingRight: 48,
+          paddingLeft: !persistent && side === 'left' ? 48 : 0,
+          paddingRight: !persistent && side !== 'left' ? 48 : 0,
           scrollbarWidth: 'none',
         }}
       >
@@ -107,16 +112,26 @@ function Note({ sections }: { sections: typeof route }) {
           </section>
         ))}
       </div>
-      <TableOfContents
-        items={sections}
-        label="Trip notes"
-        onChange={(id) => {
-          const index = sections.findIndex((section) => section.id === id);
-          const el = document.current!;
-          el.scrollTo({ top: (el.children[index] as HTMLElement).offsetTop });
-        }}
-        value={current}
-      />
+      <div
+        style={
+          persistent
+            ? { display: 'grid', gridTemplateRows: '232px', minWidth: 0, width: '44%' }
+            : { display: 'contents' }
+        }
+      >
+        <TableOfContents
+          items={sections}
+          label="Trip notes"
+          onChange={(id) => {
+            const index = sections.findIndex((section) => section.id === id);
+            const el = document.current!;
+            el.scrollTo({ top: (el.children[index] as HTMLElement).offsetTop });
+          }}
+          persistent={persistent}
+          side={side === 'default' ? undefined : side}
+          value={current}
+        />
+      </div>
     </div>
   );
 }

@@ -1236,16 +1236,18 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Headings in reading order. Set markerColor to keep a clickable dot visible at a heading.',
     ],
     ['value', 'string', 'ID of the current heading. Update it as the reader scrolls.'],
-    [
-      'onChange',
-      '(id: string) => void',
-      'Jump to the requested heading without closing the thread.',
-    ],
+    ['onChange', '(id: string) => void', 'Jump to the selected heading.'],
     ['label', 'string', 'Accessible name of the navigation.'],
+    ['persistent', 'boolean', 'Keep headings visible in the page layout. Long headings wrap.'],
+    [
+      'side',
+      "'left' | 'right'",
+      'The track sits on the left for persistent lists and on the right for floating lists.',
+    ],
     [
       'className',
       'string',
-      'Position the thread within a relative container beside the scrolling text.',
+      'Position the floating track or set a maximum height for the persistent list.',
     ],
   ],
   TabList: [

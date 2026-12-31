@@ -14,16 +14,23 @@ export type TableOfContentsProps = {
   items: ReadonlyArray<{ id: string; label: string; level?: number; markerColor?: string }>;
   label: string;
   onChange: (id: string) => void;
+  /** Keep the heading list visible in the page layout. */
+  persistent?: boolean;
+  /** Defaults to the left for persistent lists and the right for floating lists. */
+  side?: 'left' | 'right';
   value: string;
 };
 
 export function TableOfContents(props: TableOfContentsProps) {
+  if (props.persistent) {
+    return props.items.length ? <PersistentContents {...props} /> : null;
+  }
   return props.items.length > 1 || props.items.some((item) => item.markerColor) ? (
     <Contents {...props} />
   ) : null;
 }
 
-function Contents({ className, items, label, onChange, value }: TableOfContentsProps) {
+function Contents({ className, items, label, onChange, side, value }: TableOfContentsProps) {
   const id = useId();
   const root = useRef<HTMLElement>(null);
   const rail = useRef<HTMLButtonElement>(null);
@@ -119,6 +126,7 @@ function Contents({ className, items, label, onChange, value }: TableOfContentsP
       aria-label={label}
       className={['nkzw-contents', className].filter(Boolean).join(' ')}
       data-nkzw-open={open}
+      data-nkzw-side={side}
       onKeyDown={(event) => {
         const key = event.key;
         if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) {
@@ -240,6 +248,92 @@ function Contents({ className, items, label, onChange, value }: TableOfContentsP
           </button>
         ))}
       </div>
+    </nav>
+  );
+}
+
+function PersistentContents({
+  className,
+  items,
+  label,
+  onChange,
+  side = 'left',
+  value,
+}: TableOfContentsProps) {
+  const list = useRef<HTMLElement>(null);
+  const active = items.findIndex((item) => item.id === value);
+  useLayoutEffect(() => {
+    const container = list.current!;
+    const row = container.querySelector<HTMLElement>('[aria-current]');
+    if (!row) {
+      return;
+    }
+    // Wrapped labels can change the position of every row that follows them.
+    const align = () => {
+      const top = row.offsetTop;
+      const height = row.offsetHeight;
+      container.style.setProperty('--nkzw-contents-position', top + height / 2 + 'px');
+      if (
+        top < container.scrollTop ||
+        top + height > container.scrollTop + container.clientHeight
+      ) {
+        container.scrollTop = top - (container.clientHeight - height) / 2;
+      }
+    };
+    align();
+    const observer = new ResizeObserver(align);
+    observer.observe(container);
+    for (const child of container.children) {
+      observer.observe(child);
+    }
+    return () => observer.disconnect();
+  }, [active, items]);
+  return (
+    <nav
+      aria-label={label}
+      className={['nkzw-contents-persistent', className].filter(Boolean).join(' ')}
+      data-nkzw-side={side}
+      onKeyDown={(event) => {
+        const buttons = event.currentTarget.querySelectorAll('button');
+        const index = Number((event.target as HTMLElement).dataset.nkzwIndex);
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? buttons.length - 1
+              : event.key === 'ArrowDown'
+                ? (index + 1) % buttons.length
+                : event.key === 'ArrowUp'
+                  ? (index + buttons.length - 1) % buttons.length
+                  : null;
+        if (next !== null) {
+          event.preventDefault();
+          event.stopPropagation();
+          buttons[next].focus();
+        }
+      }}
+      ref={list}
+    >
+      {items.map((item, index) => (
+        <button
+          aria-current={index === active ? 'location' : undefined}
+          data-nkzw-index={index}
+          data-nkzw-level={item.level}
+          key={item.id}
+          onClick={() => onChange(item.id)}
+          tabIndex={index === Math.max(0, active) ? 0 : -1}
+          type="button"
+        >
+          {item.markerColor && (
+            <span
+              aria-hidden="true"
+              className="nkzw-contents-marker"
+              style={{ backgroundColor: item.markerColor }}
+            />
+          )}
+          {item.label}
+        </button>
+      ))}
     </nav>
   );
 }

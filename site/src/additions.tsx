@@ -814,11 +814,13 @@ export const additions = {
   ),
   TableOfContents: example(
     'TableOfContents',
-    { longNote: false },
+    { longNote: false, persistent: false, side: pick('default', 'left', 'right') },
     (props) => <TableOfContentsDemo {...props} />,
     [
       ['Short note', {}],
       ['Long note', { longNote: true }],
+      ['Persistent', { persistent: true }],
+      ['Persistent on the right', { persistent: true, side: 'right' }],
     ],
     { minWidth: 245 },
   ),
