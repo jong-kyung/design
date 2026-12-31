@@ -6,5 +6,5 @@ export const site = {
   url: 'https://example.com',
 };
 
-// Each slug is a file in docs/. Start with index, the home page.
+// Each slug is a file in docs/. The first one is the home page.
 export const chapters = [{ name: 'Introduction', slugs: ['index', 'writing'] }];

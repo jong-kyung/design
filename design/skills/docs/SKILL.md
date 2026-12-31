@@ -31,7 +31,7 @@ The starter uses Vite+ and Apollo. It includes a sidebar, full-text search, an o
 
 1. Set the title, description, GitHub link and public `url` in `docs.config.ts`. Ask for the address if you do not know it. The canonical links and `llms.txt` use it. Follow the user’s choice of path, or keep the docs at the root of their own domain. The path in `url` is the only place to set it.
 2. Replace the sample pages in `docs/`. Every file starts with a `description` and one `#` title.
-3. List each file in a chapter in `docs.config.ts`. Start the first chapter with `index`, the home page. Keep drafts outside `docs/`.
+3. List each file in a chapter in `docs.config.ts`. The first one is the home page. Keep drafts outside `docs/`.
 
 Run `pnpm build` to write `dist/`. Upload it to any static host, or copy it into the matching folder of the existing site’s build. Leave publishing to the user unless they ask for it.
 

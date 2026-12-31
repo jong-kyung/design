@@ -6,13 +6,20 @@ const files = import.meta.glob<string>('../docs/*.md', {
   query: '?raw',
 });
 const slugs = chapters.flatMap((chapter) => chapter.slugs);
-if (slugs[0] !== 'index') {
-  throw new Error('Start the first chapter in docs.config.ts with index.');
-}
 
 export const siteUrl = site.url.replace(/\/$/, '');
 const base = new URL(siteUrl).pathname.replace(/\/$/, '');
-const pageHref = (slug: string) => base + (slug === 'index' ? '/' : `/${slug}/`);
+const pageHref = (slug: string) => base + (slug === slugs[0] ? '/' : `/${slug}/`);
+
+// A code block closes with a fence of the same character that is at least as long.
+const codeBlock = String.raw`^[ \t>]*(([\`~])\2{2,})(?!\2)[^]*?(?:^[ \t>]*\1\2*[ \t]*$|$(?![^]))`;
+
+// Drop formatting that would show up as text in headings, titles and search results.
+const plainText = (markdown: string) =>
+  markdown
+    .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replaceAll(/`([^`]+)`|\*+/g, (_, code = '') => code)
+    .trim();
 
 export function parsePage(slug: string) {
   const source = files[`../docs/${slug}.md`] ?? '';
@@ -21,7 +28,7 @@ export function parsePage(slug: string) {
     throw new Error(`Start docs/${slug}.md with a description and a title.`);
   }
   const [header, , description, title] = match;
-  return { description, markdown: source.slice(header.length).trim(), title };
+  return { description, markdown: source.slice(header.length).trim(), title: plainText(title) };
 }
 
 export function resolveLinks(
@@ -30,40 +37,68 @@ export function resolveLinks(
   root: string,
 ): string {
   return markdown.replaceAll(
-    /^(`{3,})[^]*?^\1$|`[^`\n]+`|\]\((?:(?:\.\/)?([^\s#/:)][^\s#:)]*)\.md(?=[\s#)])|\/)/gm,
-    (match, _, slug?: string) => {
-      if (match.startsWith('`')) {
+    new RegExp(
+      codeBlock +
+        String.raw`|\`[^\`\n]+\`|(\]\(|^\[[^\]\n]+\]:[ \t]+)(?:(?:\.\/)?([^\s#/:)][^\s#:)]*)\.md(?=[\s#)]|$)|\/)`,
+      'gm',
+    ),
+    (match, _fence, _mark, start?: string, slug?: string) => {
+      if (!start) {
         return match;
       }
       if (slug && !slugs.includes(slug)) {
         throw new Error(`Link to unknown page ${slug}.md`);
       }
-      return '](' + (slug ? toPage(slug) : root + '/');
+      return start + (slug ? toPage(slug) : root + '/');
     },
   );
 }
 
-function splitSections(markdown: string) {
-  const headings = [...markdown.matchAll(/^(`{3,})[^]*?^\1$|^(#{2,3}) (.+)$/gm)].filter(
-    (match) => match[2],
+export function splitSections(source: string) {
+  // Sections render on their own, so each one needs the link and footnote definitions it uses.
+  const definitions: Array<[label: string, definition: string]> = [];
+  const markdown = source.replaceAll(
+    new RegExp(codeBlock + String.raw`|^(\[[^\]\n]+\]):.*(?:\n+[ \t]+\S.*)*`, 'gm'),
+    (match, _fence, _mark, label?: string) => {
+      if (!label) {
+        return match;
+      }
+      definitions.push([label.toLowerCase(), match]);
+      return '';
+    },
   );
-  const seen = new Map<string, number>();
+  const complete = (start: number, end?: number) => {
+    const body = markdown.slice(start, end).trim();
+    const text = body.toLowerCase();
+    const used = definitions.filter(([label]) => text.includes(label));
+    return [body, ...used.map(([, definition]) => definition)].join('\n\n');
+  };
+  const headings = [
+    ...markdown.matchAll(
+      new RegExp(codeBlock + String.raw`|^<details[^]*?^<\/details>|^(#{2,3}) (.+)$`, 'gm'),
+    ),
+  ].filter((match) => match[3]);
+  const ids = new Set(['root', 'docs-navigation']);
   const sections = headings.map((heading, index) => {
-    const label = heading[3].replaceAll('`', '').trim();
-    const name = label
-      .toLowerCase()
-      .replaceAll(/[^\p{L}\p{M}\p{N}_ -]/gu, '')
-      .replaceAll(' ', '-');
-    const count = seen.get(name) ?? 0;
-    seen.set(name, count + 1);
+    const label = plainText(heading[4]);
+    const name =
+      label
+        .toLowerCase()
+        .replaceAll(/[^\p{L}\p{M}\p{N}_ -]/gu, '')
+        .replaceAll(' ', '-') || 'section';
+    let id = name;
+    for (let count = 1; ids.has(id); count++) {
+      id = name + '-' + count;
+    }
+    ids.add(id);
     return {
-      body: markdown.slice(heading.index + heading[0].length, headings[index + 1]?.index).trim(),
-      id: count ? name + '-' + count : name,
+      body: complete(heading.index + heading[0].length, headings[index + 1]?.index),
+      id,
       label,
-      level: heading[2].length,
+      level: heading[3].length,
     };
   });
-  return { intro: markdown.slice(0, headings[0]?.index).trim(), sections };
+  return { intro: complete(0, headings[0]?.index), sections };
 }
 
 export const pages = slugs.map((slug) => {

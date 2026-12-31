@@ -35,7 +35,7 @@ export function render(template: string): Array<File> {
     const summary = escape(description);
     const url = escape(new URL(href, siteUrl).href);
     return [
-      slug === 'index' ? 'index.html' : slug + '/index.html',
+      slug === pages[0].slug ? 'index.html' : slug + '/index.html',
       document(
         href,
         `<title>${heading} · ${escape(site.title)}</title>
